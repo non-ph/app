@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Nonsila Smart Slim & HLO | โรงพยาบาลโนนศิลา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Prompt', sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    input, select, textarea { font-size: 16px !important; }
+    button, a { touch-action: manipulation; }
+    .safe-bottom-nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+    .main-content-pad { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-bottom-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .modern-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      box-shadow: 0 6px 16px -4px rgba(29, 78, 216, 0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-900 antialiased">
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white/95 rounded-3xl p-6 shadow-2xl border border-slate-100 flex flex-col items-center gap-3.5 max-w-xs w-full text-center">
+      <div class="relative w-12 h-12">
+        <div class="absolute inset-0 rounded-full border-4 border-blue-100"></div>
+        <div class="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+      </div>
+      <p id="loadingText" class="text-sm font-medium text-slate-700">กำลังเชื่อมต่อระบบ...</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 pointer-events-none hidden fade-in">
+    <div id="toastInner" class="rounded-2xl shadow-xl px-4 py-3.5 text-sm font-medium text-white flex items-center gap-3 pointer-events-auto border border-white/15">
+      <span id="toastIcon" class="shrink-0"></span>
+      <span id="toastMsg" class="flex-1 leading-snug"></span>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="pwdModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 max-w-sm w-full space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">เปลี่ยนรหัสผ่าน</h3>
+        </div>
+        <button onclick="closePwdModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">รหัสผ่านเดิม</label>
+          <input type="password" id="oldPwdInput" required class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">รหัสผ่านใหม่ (อย่างน้อย ๔ ตัวอักษร)</label>
+          <input type="password" id="newPwdInput" minlength="4" required class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+        </div>
+        <button type="submit" class="w-full min-h-[46px] btn-primary text-white font-semibold rounded-xl">
+          บันทึกรหัสผ่านใหม่
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header (Clean Frosted Glass - ไม่มีแถบเมนูซ้ำซ้อน) -->
+  <header class="sticky top-0 z-30 glass-header border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-50 to-white p-1.5 flex items-center justify-center shrink-0 shadow-sm border border-blue-100 overflow-hidden">
+          <img id="hospitalLogoHeader" src="" alt="โลโก้โรงพยาบาลโนนศิลา" class="w-full h-full object-contain hidden">
+          <i id="hospitalLogoFallback" data-lucide="hospital" class="w-6 h-6 text-blue-700"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base md:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">
+            Nonsila <span class="text-blue-700">Smart Slim</span> & HLO
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">โรงพยาบาลโนนศิลา • ปีงบประมาณ ๒๕๗๐</p>
+        </div>
+      </div>
+
+      <div id="headerUserBadge" class="hidden items-center gap-2">
+        <div class="hidden sm:flex flex-col items-end pr-1">
+          <span id="headerUserName" class="text-xs font-semibold text-slate-800 truncate max-w-[160px]"></span>
+          <span id="headerUserRole" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100"></span>
+        </div>
+        <button onclick="openPwdModal()" title="เปลี่ยนรหัสผ่าน" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-600 flex items-center justify-center transition">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+        </button>
+        <button onclick="logoutUser()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">ออก</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-6 main-content-pad">
+
+    <!-- ==================== AUTH / REGISTER VIEW ==================== -->
+    <section id="authView" class="hidden fade-in max-w-md mx-auto pt-2">
+      <div class="modern-card rounded-3xl overflow-hidden">
+        <div class="hero-gradient p-6 text-white text-center relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 blur-xl"></div>
+          <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-sky-400/20 blur-xl"></div>
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="w-16 h-16 rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center mb-3">
+              <img id="hospitalLogoAuth" src="" alt="โลโก้โรงพยาบาลโนนศิลา" class="w-full h-full object-contain hidden">
+              <i id="hospitalLogoAuthFallback" data-lucide="hospital" class="w-8 h-8 text-blue-700"></i>
+            </div>
+            <h2 class="text-lg font-bold tracking-tight">Nonsila Smart Slim & HLO</h2>
+            <p class="text-xs text-blue-100 mt-1">ระบบติดตามสุขภาพบุคลากร โรงพยาบาลโนนศิลา</p>
+            <span class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[11px] font-medium text-blue-50 border border-white/15">
+              <i data-lucide="lock" class="w-3 h-3"></i> ปกป้องข้อมูลส่วนบุคคล & แบ่งสิทธิ์การใช้งาน
+            </span>
+          </div>
+        </div>
+
+        <div class="p-4 pb-0">
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100">
+            <button id="btnModeLogin" onclick="setAuthMode('login')" class="min-h-[42px] rounded-xl text-sm font-semibold text-blue-700 bg-white shadow-sm transition">
+              เข้าสู่ระบบ
+            </button>
+            <button id="btnModeRegister" onclick="setAuthMode('register')" class="min-h-[42px] rounded-xl text-sm font-medium text-slate-500 hover:text-slate-700 transition">
+              ลงทะเบียนใหม่
+            </button>
+          </div>
+        </div>
+
+        <form id="loginBox" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อผู้ใช้ (Username)</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="loginUsername" required autocomplete="username" placeholder="เช่น admin หรือ ชื่อผู้ใช้ของคุณ" class="w-full min-h-[48px] pl-10 pr-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">รหัสผ่าน (Password)</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="กรอกรหัสผ่านของคุณ" class="w-full min-h-[48px] pl-10 pr-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+          <button type="submit" class="w-full min-h-[48px] btn-primary text-white font-semibold rounded-xl flex items-center justify-center gap-2">
+            <span>เข้าสู่ระบบอย่างปลอดภัย</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <p class="text-[11px] text-center text-slate-400 pt-1">
+            ผู้ลงทะเบียนใหม่จะใช้งานได้หลังผู้ดูแลระบบ (Admin) กดอนุมัติสิทธิ์
+          </p>
+        </form>
+
+        <form id="registerBox" onsubmit="handleRegister(event)" class="hidden p-6 space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
+            <input type="text" id="regFullName" required placeholder="เช่น นางสาวสมใจ รักสุขภาพ" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มงาน / ฝ่าย <span class="text-rose-500">*</span></label>
+            <select id="regDepartment" required class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+              <option value="">-- เลือกกลุ่มงาน --</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้ใช้ (Username) *</label>
+              <input type="text" id="regUsername" required pattern="[a-z0-9._-]+" placeholder="ภาษาอังกฤษ/ตัวเลข" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่าน (≥ 4 ตัว) *</label>
+              <input type="password" id="regPassword" required minlength="4" placeholder="ตั้งรหัสผ่าน" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">น้ำหนัก (กก.) *</label>
+              <input type="number" step="0.1" min="30" max="250" id="regWeight" required oninput="updateRegBMI()" placeholder="70.5" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ส่วนสูง (ซม.) *</label>
+              <input type="number" step="0.1" min="120" max="220" id="regHeight" required oninput="updateRegBMI()" placeholder="165" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">รอบเอว (ซม.)</label>
+              <input type="number" step="0.1" min="40" max="180" id="regWaist" placeholder="88" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+
+          <div id="regBMIPreview" class="hidden p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-blue-800 font-medium">BMI เริ่มต้นของคุณ</span>
+            <span id="regBMIValue" class="font-bold text-blue-900"></span>
+          </div>
+
+          <button type="submit" class="w-full min-h-[48px] btn-primary text-white font-semibold rounded-xl flex items-center justify-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>ส่งคำขอลงทะเบียน</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: HOME (MY PROGRESS + EXERCISE CHECK-IN) ==================== -->
+    <section id="tab-home" class="hidden fade-in space-y-5">
+      <!-- Hero Profile Card -->
+      <div class="hero-gradient rounded-3xl p-5 md:p-6 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="absolute right-20 -bottom-12 w-36 h-36 rounded-full bg-sky-400/20 blur-2xl"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="myNoId" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white">NS-000</span>
+              <span id="myRoleBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-400/30 text-sky-50 border border-sky-300/30">Member</span>
+              <span id="myHloBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-blue-50">ยังไม่ประเมิน HLO</span>
+            </div>
+            <h2 id="myFullName" class="text-xl md:text-2xl font-bold mt-2 tracking-tight">-</h2>
+            <p class="text-xs md:text-sm text-blue-100 flex items-center gap-1.5 mt-0.5">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+              <span id="myDepartmentText">-</span>
+            </p>
+          </div>
+          <button onclick="switchTab('track')" class="min-h-[46px] px-5 py-2.5 bg-white hover:bg-blue-50 text-blue-900 text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-blue-700"></i>
+            <span>ส่งผลสัปดาห์นี้</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exercise Check-in Card (NEW: กรอกรหัสสุ่ม 6 หลัก สะสมแต้มออกกำลังกาย) -->
+      <div class="modern-card rounded-3xl p-5 md:p-6 border-blue-200/80 bg-gradient-to-br from-white via-blue-50/30 to-sky-50/50">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="flame" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">สะสมแต้มเข้าร่วมกิจกรรมออกกำลังกาย (จ-พ-ศ)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">กรอกรหัสตัวเลข ๖ หลักที่ได้รับจากผู้ดูแลหลังเสร็จกิจกรรม (ใช้ได้ภายใน ๓๐ นาที)</p>
+              <div class="mt-2.5 flex items-center gap-3 flex-wrap">
+                <span id="myExercisePointsBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">
+                  เข้าร่วมแล้ว 0 / 36 ครั้ง (0%)
+                </span>
+                <span class="text-[11px] text-slate-500">เกณฑ์โครงการ ≥ ๘๐% (๒๙ ครั้ง)</span>
+              </div>
+              <div class="w-full max-w-xs bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                <div id="myExerciseBar" class="bg-gradient-to-r from-blue-600 to-sky-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="handleExerciseCheckIn(event)" class="flex items-center gap-2 w-full md:w-auto shrink-0">
+            <input type="text" id="exerciseCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="รหัส 6 หลัก" class="w-full md:w-36 min-h-[48px] px-4 py-2 text-center font-mono font-bold tracking-widest rounded-xl border border-blue-200 bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none">
+            <button type="submit" class="min-h-[48px] px-5 btn-primary text-white text-sm font-semibold rounded-xl whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>รับแต้ม</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Check-in Pills -->
+        <div id="myExerciseHistoryWrap" class="hidden mt-4 pt-3.5 border-t border-blue-100/80">
+          <p class="text-[11px] font-semibold text-slate-500 mb-2">ประวัติการเช็กชื่อล่าสุด:</p>
+          <div id="myExerciseHistoryList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 4 Modern KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
+        <div class="modern-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">BMI ปัจจุบัน</span>
+            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="gauge" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="kpiCurrentBMI" class="text-2xl md:text-3xl font-bold text-blue-700 tracking-tight">-</p>
+            <p id="kpiBMILabel" class="text-[11px] text-slate-500 mt-1">เริ่มต้น: -</p>
+          </div>
+        </div>
+
+        <div class="modern-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">น้ำหนักปัจจุบัน</span>
+            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="kpiCurrentWeight" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">-</p>
+            <p id="kpiWeightDiff" class="text-[11px] font-semibold mt-1">-</p>
+          </div>
+        </div>
+
+        <div class="modern-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">รอบเอวล่าสุด</span>
+            <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="ruler" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="kpiCurrentWaist" class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">-</p>
+            <p id="kpiWaistDiff" class="text-[11px] text-slate-500 mt-1">เริ่มต้น: -</p>
+          </div>
+        </div>
+
+        <div class="modern-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">ส่งผล ๑๒ สัปดาห์</span>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="kpiWeeksCount" class="text-2xl md:text-3xl font-bold text-emerald-600 tracking-tight">0 / 12</p>
+            <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
+              <div id="kpiWeeksBar" class="bg-gradient-to-r from-blue-600 to-sky-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Card -->
+      <div class="modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+              <i data-lucide="trending-down" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm md:text-base font-bold text-slate-900">กราฟติดตามน้ำหนักรายสัปดาห์</h3>
+              <p class="text-[11px] text-slate-500">ข้อมูลส่วนตัวของคุณ • แสดงเทียบเส้นเป้าหมายลด ๓%</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">เป้าหมาย ≥ ๓%</span>
+        </div>
+        <div class="relative h-64 md:h-72 w-full">
+          <canvas id="myProgressChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WEEKLY TRACKING ==================== -->
+    <section id="tab-track" class="hidden fade-in space-y-5">
+      <div class="modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-edit" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base md:text-lg font-bold text-slate-900">บันทึกผลสุขภาพรายสัปดาห์ (๑๒ สัปดาห์)</h2>
+            <p class="text-xs text-slate-500">กรอกน้ำหนัก รอบเอว และแนบภาพมื้ออาหารเมนูชูสุขภาพ ๒:๑:๑</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleWeeklySubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">สัปดาห์ที่ <span class="text-rose-500">*</span></label>
+              <select id="trackWeekNo" required class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+                <option value="1">สัปดาห์ที่ ๑</option>
+                <option value="2">สัปดาห์ที่ ๒</option>
+                <option value="3">สัปดาห์ที่ ๓</option>
+                <option value="4">สัปดาห์ที่ ๔</option>
+                <option value="5">สัปดาห์ที่ ๕</option>
+                <option value="6">สัปดาห์ที่ ๖</option>
+                <option value="7">สัปดาห์ที่ ๗</option>
+                <option value="8">สัปดาห์ที่ ๘</option>
+                <option value="9">สัปดาห์ที่ ๙</option>
+                <option value="10">สัปดาห์ที่ ๑๐</option>
+                <option value="11">สัปดาห์ที่ ๑๑</option>
+                <option value="12">สัปดาห์ที่ ๑๒</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">น้ำหนักปัจจุบัน (กก.) <span class="text-rose-500">*</span></label>
+              <input type="number" step="0.1" min="30" max="250" id="trackWeight" required placeholder="เช่น 68.5" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">รอบเอวปัจจุบัน (ซม.)</label>
+              <input type="number" step="0.1" min="40" max="180" id="trackWaist" placeholder="เช่น 86.0" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ภาพถ่ายมื้ออาหารเมนู ๒:๑:๑ (ถ้ามี)</label>
+            <label for="trackPhotoInput" class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 hover:bg-blue-50 cursor-pointer transition text-center">
+              <div class="w-10 h-10 rounded-full bg-white shadow-sm text-blue-600 flex items-center justify-center mb-2">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </div>
+              <span class="text-sm font-semibold text-blue-800">แตะเพื่อถ่ายภาพหรือเลือกรูปมื้ออาหาร</span>
+              <span class="text-[11px] text-slate-500 mt-0.5">ระบบจะย่อขนาดอัตโนมัติเพื่อความรวดเร็วในการอัปโหลด</span>
+              <input type="file" id="trackPhotoInput" accept="image/*" onchange="previewMealPhoto(event)" class="hidden">
+            </label>
+            <div id="mealPhotoPreviewWrap" class="hidden mt-3">
+              <img id="mealPhotoPreview" src="" alt="ตัวอย่างภาพอาหาร" class="max-h-52 rounded-2xl border border-slate-200 shadow-sm object-cover">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto min-h-[48px] px-7 btn-primary text-white font-semibold rounded-xl flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>บันทึกผลการติดตาม</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="modern-card rounded-3xl p-5 md:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-blue-600"></i>
+          <span>ประวัติการส่งผลของฉัน</span>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                <th class="py-3 px-2.5 font-semibold">สัปดาห์</th>
+                <th class="py-3 px-2.5 font-semibold">น้ำหนัก (กก.)</th>
+                <th class="py-3 px-2.5 font-semibold">รอบเอว (ซม.)</th>
+                <th class="py-3 px-2.5 font-semibold">ภาพอาหาร</th>
+                <th class="py-3 px-2.5 font-semibold">วันที่ส่ง</th>
+              </tr>
+            </thead>
+            <tbody id="myTrackingTableBody" class="divide-y divide-slate-100">
+              <tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีประวัติการส่งผล</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HLO & KNOWLEDGE (SMART LOCKING) ==================== -->
+    <section id="tab-hlo" class="hidden fade-in space-y-5">
+      <!-- 2:1:1 Guide -->
+      <div class="modern-card rounded-3xl p-5 md:p-6 bg-gradient-to-br from-white via-blue-50/40 to-sky-50/70">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base md:text-lg font-bold text-slate-900">หลักการเมนูชูสุขภาพ ๒ : ๑ : ๑ & ออกกำลังกาย</h2>
+            <p class="text-xs text-slate-500">จัดสัดส่วนจานอาหารง่ายๆ เพื่อลดภาวะโรคอ้วนอย่างยั่งยืน</p>
+          </div>
+        </div>
+        <div class="w-full h-3.5 rounded-full overflow-hidden flex shadow-inner mb-4 bg-slate-200">
+          <div class="w-1/2 bg-emerald-500" title="ผัก ๒ ส่วน (50%)"></div>
+          <div class="w-1/4 bg-amber-400" title="ข้าวแป้ง ๑ ส่วน (25%)"></div>
+          <div class="w-1/4 bg-blue-600" title="เนื้อสัตว์ไขมันต่ำ ๑ ส่วน (25%)"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><p class="font-bold text-slate-800 text-sm">๒ ส่วน (๕๐%): ผักหลากสี</p></div>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">ครึ่งหนึ่งของจาน (๒ ทัพพี) เน้นผักใบเขียวหรือผักหลากสีเพื่อใยอาหารและวิตามิน</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400"></span><p class="font-bold text-slate-800 text-sm">๑ ส่วน (๒๕%): ข้าว-แป้งไม่ขัดสี</p></div>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">๑ ใน ๔ ของจาน (๑ ทัพพี) เช่น ข้าวกล้อง ข้าวไรซ์เบอร์รี่ ลดน้ำตาลและของทอด</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-600"></span><p class="font-bold text-slate-800 text-sm">๑ ส่วน (๒๕%): โปรตีนไขมันต่ำ</p></div>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">ปลา อกไก่ ไข่ต้ม เต้าหู้ ควบคู่กับการออกกำลังกายทุกวันจันทร์ พุธ และศุกร์</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- HLO Status Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="modern-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">แบบประเมินก่อนอบรม (Pre-test)</p>
+            <p id="hloPreStatusText" class="text-sm font-bold text-slate-800 mt-1">ยังไม่ได้ทำ</p>
+          </div>
+          <span id="hloPreStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">รอดำเนินการ</span>
+        </div>
+        <div class="modern-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">แบบประเมินหลังอบรม (Post-test)</p>
+            <p id="hloPostStatusText" class="text-sm font-bold text-slate-800 mt-1">ยังไม่ได้ทำ</p>
+          </div>
+          <span id="hloPostStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">รอดำเนินการ</span>
+        </div>
+      </div>
+
+      <!-- HLO Quiz Container -->
+      <div class="modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base md:text-lg font-bold text-slate-900">แบบประเมินความรอบรู้ด้านสุขภาพ (HLO)</h3>
+              <p class="text-xs text-slate-500">Pre-test ทำได้ ๑ ครั้ง • Post-test ผ่านเกณฑ์ ≥ ๘๐% (หากยังไม่ผ่านทำซ้ำได้)</p>
+            </div>
+          </div>
+          <select id="hloTestType" onchange="updateHLOFormState()" class="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-blue-800 outline-none focus:ring-2 focus:ring-blue-500/30">
+            <option value="Pre-test">Pre-test (ก่อนอบรม)</option>
+            <option value="Post-test">Post-test (หลังอบรม)</option>
+          </select>
+        </div>
+
+        <!-- Locked / Notice Box -->
+        <div id="hloLockedBox" class="hidden mt-5 p-6 rounded-2xl text-center space-y-2 border"></div>
+
+        <!-- Retake Banner -->
+        <div id="hloRetakeBanner" class="hidden mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-800 font-medium"></div>
+
+        <!-- Quiz Form -->
+        <form id="hloQuizForm" onsubmit="handleHLOSubmit(event)" class="mt-5 space-y-4">
+          <div id="hloQuestionsContainer" class="space-y-4"></div>
+          <button type="submit" class="w-full sm:w-auto min-h-[48px] px-7 btn-primary text-white font-semibold rounded-xl flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>ส่งคำตอบแบบประเมิน HLO</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROJECT SUMMARY (COMMITTEE & ADMIN ONLY) ==================== -->
+    <section id="tab-admin" class="hidden fade-in space-y-5">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">ภาพรวมโครงการ (HLO รพ.โนนศิลา)</h2>
+          <p class="text-xs text-slate-500">แดชบอร์ดติดตามตัวชี้วัดสำหรับคณะกรรมการและผู้ดูแลระบบ</p>
+        </div>
+        <button onclick="loadDashboardData()" class="min-h-[42px] px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 shadow-sm flex items-center gap-2 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span>รีเฟรชข้อมูล</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
+        <div class="modern-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-500">ผู้เข้าร่วม (อนุมัติแล้ว)</p>
+          <p id="admTotalMembers" class="text-2xl md:text-3xl font-bold text-blue-700 mt-1.5">0 คน</p>
+          <p class="text-[11px] text-slate-400 mt-1">เป้าหมาย: ๕๐ คน</p>
+        </div>
+        <div class="modern-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-500">ผ่านเกณฑ์ HLO (≥ ๘๐%)</p>
+          <p id="admHloPassed" class="text-2xl md:text-3xl font-bold text-emerald-600 mt-1.5">0 คน</p>
+          <p id="admHloRate" class="text-[11px] text-slate-500 mt-1">ร้อยละ 0%</p>
+        </div>
+        <div class="modern-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-500">น้ำหนักรวมที่ลดได้</p>
+          <p id="admTotalLost" class="text-2xl md:text-3xl font-bold text-sky-600 mt-1.5">0.0 กก.</p>
+          <p class="text-[11px] text-slate-400 mt-1">สะสมทั้งโรงพยาบาล</p>
+        </div>
+        <div class="modern-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-500">ลดน้ำหนัก/BMI ≥ ๓%</p>
+          <p id="admTargetAchieved" class="text-2xl md:text-3xl font-bold text-indigo-600 mt-1.5">0 คน</p>
+          <p id="admTargetRate" class="text-[11px] text-slate-500 mt-1">ร้อยละ 0% (เกณฑ์ ≥ ๕๐%)</p>
+        </div>
+      </div>
+
+      <!-- Top Performers (4 Criteria for Role Model Selection) -->
+      <div class="modern-card rounded-3xl p-5 md:p-6 border-blue-200/80">
+        <h3 class="text-sm md:text-base font-bold text-blue-950 mb-4 flex items-center gap-2">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+          <span>ตารางติดตามตัวชี้วัดและคัดเลือกบุคคลต้นแบบ (๔ ด้าน)</span>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs bg-blue-50/60">
+                <th class="py-3 px-3 rounded-l-xl font-semibold">อันดับ</th>
+                <th class="py-3 px-3 font-semibold">ชื่อ-นามสกุล</th>
+                <th class="py-3 px-3 font-semibold">กลุ่มงาน</th>
+                <th class="py-3 px-3 text-center font-semibold">ลดลง (%)</th>
+                <th class="py-3 px-3 text-center font-semibold">ส่งผล (สัปดาห์)</th>
+                <th class="py-3 px-3 text-center font-semibold">ออกกำลังกาย (ครั้ง)</th>
+                <th class="py-3 px-3 text-center rounded-r-xl font-semibold">HLO</th>
+              </tr>
+            </thead>
+            <tbody id="admTopTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Department Breakdown -->
+      <div class="modern-card rounded-3xl p-5 md:p-6">
+        <h3 class="text-sm md:text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
+          <span>สรุปข้อมูลสุขภาพจำแนกตามกลุ่มงาน / ฝ่าย</span>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse min-w-[540px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs bg-slate-50/80">
+                <th class="py-3 px-3 rounded-l-xl font-semibold">กลุ่มงาน / ฝ่าย</th>
+                <th class="py-3 px-3 text-center font-semibold">ผู้เข้าร่วม (คน)</th>
+                <th class="py-3 px-3 text-center font-semibold">น้ำหนักเฉลี่ย (กก.)</th>
+                <th class="py-3 px-3 text-center font-semibold">BMI เฉลี่ย</th>
+                <th class="py-3 px-3 text-center rounded-r-xl font-semibold">รอบเอวเฉลี่ย (ซม.)</th>
+              </tr>
+            </thead>
+            <tbody id="admDeptTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: ADMIN CONTROL CENTER (CODE GENERATOR, POST-TEST SWITCH & APPROVAL) ==================== -->
+    <section id="tab-manage" class="hidden fade-in space-y-5">
+
+      <!-- Card 1: Exercise Code Generator (30 Min TTL) & Post-test Toggle -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 hero-gradient rounded-3xl p-5 md:p-6 text-white shadow-lg relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i> รหัสเช็กชื่อกิจกรรมออกกำลังกาย (อายุ ๓๐ นาที)
+              </span>
+              <div class="mt-3 flex items-baseline gap-3">
+                <span id="adminActiveCodeDisplay" class="text-4xl md:text-5xl font-mono font-bold tracking-[0.2em]">------</span>
+                <span id="adminCodeCountdown" class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20 text-sky-100">ยังไม่เปิดรหัส</span>
+              </div>
+              <p class="text-xs text-blue-100 mt-2">แจ้งรหัส ๖ หลักนี้ให้เจ้าหน้าที่กรอกในหน้าภาพรวมเมื่อเสร็จกิจกรรม จ-พ-ศ</p>
+            </div>
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <button onclick="handleGenerateExerciseCode()" class="flex-1 sm:flex-none min-h-[46px] px-4 py-2.5 bg-white hover:bg-blue-50 text-blue-900 font-bold text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+                <i data-lucide="shuffle" class="w-4 h-4 text-blue-700"></i>
+                <span>สุ่มรหัสใหม่</span>
+              </button>
+              <button onclick="copyActiveCode()" class="min-h-[44px] px-4 py-2 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs rounded-2xl flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>คัดลอก</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-test Switch Card -->
+        <div class="modern-card rounded-3xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">ควบคุมแบบประเมิน HLO</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">เปิดหรือปิดสิทธิ์ให้เจ้าหน้าที่ทำแบบประเมินหลังอบรม (Post-test)</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span id="postTestToggleLabel" class="text-xs font-bold text-emerald-700">เปิดรับคำตอบ Post-test</span>
+            <button id="postTestToggleBtn" onclick="handleTogglePostTest()" class="min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+              สลับสถานะ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Member Approval & RBAC -->
+      <div class="modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base md:text-lg font-bold text-slate-900">จัดการสิทธิ์ผู้ใช้งาน & อนุมัติการลงทะเบียนใหม่</h2>
+            <p class="text-xs text-slate-500">ตรวจสอบผู้ลงทะเบียนใหม่และกำหนดระดับสิทธิ์ (Member / Committee / Admin)</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs bg-slate-50/80">
+                <th class="py-3 px-3 rounded-l-xl font-semibold">รหัส / ชื่อ-นามสกุล</th>
+                <th class="py-3 px-3 font-semibold">Username</th>
+                <th class="py-3 px-3 font-semibold">กลุ่มงาน</th>
+                <th class="py-3 px-3 font-semibold">ระดับสิทธิ์ (Role)</th>
+                <th class="py-3 px-3 font-semibold">สถานะ</th>
+                <th class="py-3 px-3 text-right rounded-r-xl font-semibold">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="manageMembersBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Unified Floating / Fixed Bottom Navigation (Clean, Role-Based for All Devices) -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-30 glass-bottom-nav border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] safe-bottom-nav">
+    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-3 px-2 pt-1.5 gap-1"></div>
+  </nav>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbz80AZDD1zFFKPKYRxSkyDLJI47Vt1l8BUZMBb6qScI6EV0MUmnxsjUWz84NlwMwpyA/exec';
+    const LIFF_ID = 'REPLACE_WITH_LIFF_ID';
+
+    async function callApi(action, payload = {}, token = '') {
+      const resp = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token, payload })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    }
+
+    const google = {
+      script: {
+        run: (function createRunner(sCb, fCb) {
+          return new Proxy({}, {
+            get(_, prop) {
+              if (prop === 'withSuccessHandler') return (fn) => createRunner(fn, fCb);
+              if (prop === 'withFailureHandler') return (fn) => createRunner(sCb, fn);
+              return (...args) => {
+                let token = '';
+                let payload = {};
+                if (prop === 'getPublicBootstrap') {
+                  payload = {};
+                } else if (prop === 'loginUser' || prop === 'loginWithLine' || prop === 'registerMember') {
+                  payload = args[0] || {};
+                } else if (prop === 'getAuthorizedDashboard' || prop === 'adminGenerateExerciseCode') {
+                  token = args[0] || '';
+                } else if (prop === 'submitExerciseCheckIn') {
+                  token = args[0] || '';
+                  payload = { code: args[1] || '' };
+                } else if (prop === 'adminTogglePostTest') {
+                  token = args[0] || '';
+                  payload = { isOpen: !!args[1] };
+                } else {
+                  token = args[0] || '';
+                  payload = args[1] || {};
+                }
+                callApi(prop, payload, token)
+                  .then(res => { if (sCb) sCb(res); })
+                  .catch(err => { if (fCb) fCb(err); });
+              };
+            }
+          });
+        })(null, null)
+      }
+    };
+
+    let appState = {
+      token: localStorage.getItem('nonsila_auth_token') || '',
+      departments: [],
+      logoDataUri: '',
+      currentUser: null,
+      myHloLogs: [],
+      myTrackingLogs: [],
+      myExerciseLogs: [],
+      postTestOpen: true,
+      aggregateSummary: null,
+      topPerformers: null,
+      managedMembers: null,
+      activeExerciseCode: '',
+      activeExerciseExpiresAt: 0,
+      currentTab: '',
+      mealPhotoBase64: '',
+      mealPhotoMime: '',
+      lineUid: '',
+      lineDisplayName: ''
+    };
+
+    let progressChartInstance = null;
+    let countdownInterval = null;
+
+    const HLO_QUESTIONS = [
+      { q: '๑. หลักการจัดจานอาหาร "เมนูชูสุขภาพ ๒:๑:๑" หมายถึงสัดส่วนใดที่ถูกต้อง?', options: ['ผัก ๒ ส่วน : ข้าวแป้ง ๑ ส่วน : เนื้อสัตว์ ๑ ส่วน', 'ข้าวแป้ง ๒ ส่วน : ผัก ๑ ส่วน : เนื้อสัตว์ ๑ ส่วน', 'เนื้อสัตว์ ๒ ส่วน : ผัก ๑ ส่วน : ข้าวแป้ง ๑ ส่วน'], ans: 0 },
+      { q: '๒. เกณฑ์ดัชนีมวลกาย (BMI) สำหรับคนไทย/เอเชีย ที่เริ่มเข้าสู่ภาวะ "โรคอ้วน" คือค่าใด?', options: ['BMI ≥ ๒๓.๐ กก./ตร.ม.', 'BMI ≥ ๒๕.๐ กก./ตร.ม.', 'BMI ≥ ๓๐.๐ กก./ตร.ม.'], ans: 1 },
+      { q: '๓. รอบเอวมาตรฐานสำหรับคนไทย (ไม่เสี่ยงภาวะอ้วนลงพุง) ในชายและหญิงไม่ควรเกินเท่าใด?', options: ['ชาย ≤ ๙๐ ซม. / หญิง ≤ ๘๐ ซม.', 'ชาย ≤ ๑๐๐ ซม. / หญิง ≤ ๙๐ ซม.', 'ชาย ≤ ๘๕ ซม. / หญิง ≤ ๗๕ ซม.'], ans: 0 },
+      { q: '๔. ปริมาณน้ำตาลที่แนะนำให้บริโภคต่อวันสำหรับวัยทำงาน ไม่ควรเกินกี่ช้อนชา?', options: ['ไม่เกิน ๖ ช้อนชา', 'ไม่เกิน ๑๐ ช้อนชา', 'ไม่เกิน ๑๒ ช้อนชา'], ans: 0 },
+      { q: '๕. การออกกำลังกายเพื่อลดน้ำหนักและเสริมสร้างหัวใจ ควรทำอย่างน้อยสัปดาห์ละกี่นาที?', options: ['อย่างน้อย ๖๐ นาที/สัปดาห์', 'อย่างน้อย ๑๕๐ นาที/สัปดาห์ (เช่น วันละ ๓๐-๕๐ นาที สัปดาห์ละ ๓-๕ วัน)', 'เฉพาะวันเสาร์-อาทิตย์ วันละ ๑๐ นาที'], ans: 1 },
+      { q: '๖. องค์กรรอบรู้ด้านสุขภาพ (Health Literate Organization: HLO) เน้นเรื่องใดเป็นสำคัญ?', options: ['การสั่งห้ามบุคลากรรับประทานอาหารนอกโรงพยาบาล', 'การทำให้บุคลากรและผู้รับบริการเข้าถึง เข้าใจ ประเมิน และตัดสินใจดูแลสุขภาพได้อย่างถูกต้อง', 'การแจกยาลดน้ำหนักให้บุคลากรทุกคน'], ans: 1 },
+      { q: '๗. เมื่ออ่านฉลากโภชนาการ (GDA) หน้าซองขนม สิ่งสำคัญที่ต้องดูเพื่อควบคุมน้ำหนักคืออะไร?', options: ['ดูเฉพาะวันหมดอายุ', 'ดูจำนวนหน่วยบริโภคต่อซอง พลังงาน น้ำตาล ไขมัน และโซเดียม', 'ดูสีสันของบรรจุภัณฑ์'], ans: 1 },
+      { q: '๘. ข้อใดคือแหล่งโปรตีนไขมันต่ำที่เหมาะสมสำหรับผู้ควบคุมน้ำหนัก?', options: ['หมูสามชั้นทอดกรอบ', 'เนื้อปลา อกไก่ไม่ติดหนัง ไข่ต้ม เต้าหู้', 'ไส้กรอกและเบคอน'], ans: 1 },
+      { q: '๙. เป้าหมายการลดน้ำหนักอย่างปลอดภัยและยั่งยืนในโครงการระยะ ๑๒ สัปดาห์ ควรลดอย่างน้อยร้อยละเท่าใด?', options: ['ลดลง ≥ ร้อยละ ๓ จากน้ำหนักเริ่มต้น', 'ลดลงร้อยละ ๓๐ ภายใน ๑ เดือน', 'ลดลง ๑๐ กก. ใน ๑ สัปดาห์'], ans: 0 },
+      { q: '๑๐. ในฐานะ "นักสื่อสารสุขภาพ" ของโรงพยาบาล หากเพื่อนร่วมงานชวนดื่มชานมไข่มุกหวาน ๑๐๐% ทุกวัน ควรแนะนำอย่างไร?', options: ['ดื่มต่อไปได้เลยเพราะเป็นความสุข', 'ชวนปรับลดความหวาน (เช่น หวาน ๒๕% หรือ ๐%) หรือเปลี่ยนเป็นน้ำเปล่า/ชาไม่ใส่น้ำตาลแทน', 'งดอาหารมื้อหลักทุกมื้อเพื่อไปดื่มชานมแทน'], ans: 1 }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderHLOQuestions();
+      bootstrapApp();
+    });
+
+    function showLoading(msg = 'กำลังดำเนินการ...') {
+      document.getElementById('loadingText').textContent = msg;
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const inner = document.getElementById('toastInner');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+
+      inner.className = 'rounded-2xl shadow-xl px-4 py-3.5 text-sm font-medium text-white flex items-center gap-3 pointer-events-auto border border-white/15 ' +
+        (type === 'error' ? 'bg-rose-600' : 'bg-slate-900');
+      icon.innerHTML = type === 'error'
+        ? '<i data-lucide="alert-circle" class="w-5 h-5 text-rose-200"></i>'
+        : '<i data-lucide="check-circle-2" class="w-5 h-5 text-sky-400"></i>';
+      if (window.lucide) lucide.createIcons();
+
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4200);
+    }
+
+    function applyHospitalLogo(dataUri) {
+      if (!dataUri) return;
+      appState.logoDataUri = dataUri;
+      const imgH = document.getElementById('hospitalLogoHeader');
+      const fbH = document.getElementById('hospitalLogoFallback');
+      const imgA = document.getElementById('hospitalLogoAuth');
+      const fbA = document.getElementById('hospitalLogoAuthFallback');
+
+      imgH.src = dataUri; imgH.classList.remove('hidden');
+      if (fbH) fbH.classList.add('hidden');
+      imgA.src = dataUri; imgA.classList.remove('hidden');
+      if (fbA) fbA.classList.add('hidden');
+    }
+
+    async function bootstrapApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reqTab = urlParams.get('tab');
+      if (reqTab) appState.currentTab = reqTab;
+
+      if (window.liff && LIFF_ID && LIFF_ID !== 'REPLACE_WITH_LIFF_ID') {
+        try {
+          showLoading('กำลังเชื่อมต่อบัญชี LINE...');
+          await liff.init({ liffId: LIFF_ID });
+          if (liff.isLoggedIn()) {
+            const profile = await liff.getProfile();
+            appState.lineUid = profile.userId || '';
+            appState.lineDisplayName = profile.displayName || '';
+            if (!appState.token && appState.lineUid) {
+              const lineRes = await callApi('loginWithLine', { lineUid: appState.lineUid });
+              if (lineRes && lineRes.ok && lineRes.registered && lineRes.status === 'Approved' && lineRes.token) {
+                appState.token = lineRes.token;
+                localStorage.setItem('nonsila_auth_token', lineRes.token);
+              } else if (lineRes && lineRes.registered && lineRes.error) {
+                showToast(lineRes.error, 'error');
+              }
+            }
+          } else if (liff.isInClient()) {
+            liff.login();
+            return;
+          }
+        } catch (e) {
+          console.warn('LIFF init warning:', e);
+        }
+      }
+
+      if (appState.token) {
+        loadDashboardData();
+      } else {
+        showLoading('กำลังเตรียมระบบ...');
+        google.script.run
+          .withSuccessHandler(res => {
+            hideLoading();
+            if (res && res.ok) {
+              appState.departments = res.departments || [];
+              applyHospitalLogo(res.logoDataUri);
+              populateDepartments();
+            }
+            showAuthView();
+            if (appState.lineUid && !appState.token) {
+              showToast('เชื่อมต่อ LINE สำเร็จ! หากยังไม่เคยลงทะเบียน กดแท็บลงทะเบียนใหม่ได้เลยครับ');
+            }
+          })
+          .withFailureHandler(() => {
+            hideLoading();
+            showAuthView();
+          })
+          .getPublicBootstrap();
+      }
+    }
+
+    function populateDepartments() {
+      const deptSelect = document.getElementById('regDepartment');
+      deptSelect.innerHTML = '<option value="">-- เลือกกลุ่มงาน --</option>';
+      appState.departments.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d; opt.textContent = d;
+        deptSelect.appendChild(opt);
+      });
+    }
+
+    function loadDashboardData() {
+      showLoading('กำลังโหลดข้อมูล...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            if (res && res.unauthorized) {
+              localStorage.removeItem('nonsila_auth_token');
+              appState.token = '';
+              bootstrapApp();
+              return;
+            }
+            showToast(res ? res.error : 'โหลดข้อมูลไม่สำเร็จ', 'error');
+            return;
+          }
+          appState.departments = res.departments || [];
+          applyHospitalLogo(res.logoDataUri);
+          populateDepartments();
+
+          appState.currentUser = res.currentUser;
+          appState.myHloLogs = res.myHloLogs || [];
+          appState.myTrackingLogs = res.myTrackingLogs || [];
+          appState.myExerciseLogs = res.myExerciseLogs || [];
+          appState.postTestOpen = res.postTestOpen !== false;
+          appState.aggregateSummary = res.aggregateSummary || null;
+          appState.topPerformers = res.topPerformers || null;
+          appState.managedMembers = res.managedMembers || null;
+          appState.activeExerciseCode = res.activeExerciseCode || '';
+          appState.activeExerciseExpiresAt = res.activeExerciseExpiresAt || 0;
+
+          enterMainApp();
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .getAuthorizedDashboard(appState.token);
+    }
+
+    function showAuthView() {
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('headerUserBadge').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      ['home', 'track', 'hlo', 'admin', 'manage'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setAuthMode(mode) {
+      const loginBox = document.getElementById('loginBox');
+      const regBox = document.getElementById('registerBox');
+      const btnLogin = document.getElementById('btnModeLogin');
+      const btnReg = document.getElementById('btnModeRegister');
+
+      if (mode === 'login') {
+        loginBox.classList.remove('hidden'); regBox.classList.add('hidden');
+        btnLogin.className = 'min-h-[42px] rounded-xl text-sm font-semibold text-blue-700 bg-white shadow-sm transition';
+        btnReg.className = 'min-h-[42px] rounded-xl text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+      } else {
+        loginBox.classList.add('hidden'); regBox.classList.remove('hidden');
+        btnReg.className = 'min-h-[42px] rounded-xl text-sm font-semibold text-blue-700 bg-white shadow-sm transition';
+        btnLogin.className = 'min-h-[42px] rounded-xl text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+      }
+    }
+
+    function updateRegBMI() {
+      const w = parseFloat(document.getElementById('regWeight').value);
+      const h = parseFloat(document.getElementById('regHeight').value);
+      const wrap = document.getElementById('regBMIPreview');
+      if (w > 0 && h > 0) {
+        const bmi = (w / ((h / 100) * (h / 100))).toFixed(2);
+        document.getElementById('regBMIValue').textContent = bmi + ' กก./ตร.ม. (' + getBMICategory(bmi) + ')';
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function getBMICategory(bmi) {
+      const b = parseFloat(bmi);
+      if (b < 18.5) return 'น้ำหนักน้อย';
+      if (b < 23.0) return 'ปกติ';
+      if (b < 25.0) return 'น้ำหนักเกิน';
+      if (b < 30.0) return 'อ้วนระดับ ๑';
+      return 'อ้วนระดับ ๒';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      showLoading('กำลังตรวจสอบสิทธิ์...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'เข้าสู่ระบบไม่สำเร็จ', 'error');
+            return;
+          }
+          appState.token = res.token;
+          appState.currentTab = '';
+          localStorage.setItem('nonsila_auth_token', res.token);
+          showToast('ยินดีต้อนรับ ' + res.fullName);
+          loadDashboardData();
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .loginUser({ username, password });
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        fullName: document.getElementById('regFullName').value.trim(),
+        department: document.getElementById('regDepartment').value,
+        lineUid: appState.lineUid || '',
+        username: document.getElementById('regUsername').value.trim(),
+        password: document.getElementById('regPassword').value,
+        startWeight: document.getElementById('regWeight').value,
+        startHeight: document.getElementById('regHeight').value,
+        startWaist: document.getElementById('regWaist').value || 0
+      };
+      showLoading('กำลังส่งคำขอลงทะเบียน...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'ลงทะเบียนไม่สำเร็จ', 'error');
+            return;
+          }
+          showToast(res.message);
+          document.getElementById('registerBox').reset();
+          document.getElementById('regBMIPreview').classList.add('hidden');
+          setAuthMode('login');
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .registerMember(payload);
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('nonsila_auth_token');
+      appState.token = '';
+      appState.currentUser = null;
+      appState.currentTab = '';
+      if (countdownInterval) clearInterval(countdownInterval);
+      showAuthView();
+    }
+
+    function openPwdModal() { document.getElementById('pwdModal').classList.remove('hidden'); }
+    function closePwdModal() { document.getElementById('pwdModal').classList.add('hidden'); }
+
+    function handleChangePassword(e) {
+      e.preventDefault();
+      const oldPassword = document.getElementById('oldPwdInput').value;
+      const newPassword = document.getElementById('newPwdInput').value;
+      showLoading('กำลังเปลี่ยนรหัสผ่าน...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'เปลี่ยนรหัสผ่านไม่สำเร็จ', 'error');
+            return;
+          }
+          closePwdModal();
+          document.getElementById('oldPwdInput').value = '';
+          document.getElementById('newPwdInput').value = '';
+          showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .changeMyPassword(appState.token, { oldPassword, newPassword });
+    }
+
+    /**
+     * สร้างแถบเมนูตามสิทธิ์ (RBAC Navigation)
+     * - Member: ภาพรวม / ส่งผล / HLO (3 ปุ่มเท่านั้น)
+     * - Committee: ภาพรวม / ส่งผล / HLO / โครงการ (4 ปุ่ม)
+     * - Admin: จัดการระบบ / ภาพรวมโครงการ (2 ปุ่มเฉพาะงานแอดมิน)
+     */
+    function buildRoleNavigation(role) {
+      const grid = document.getElementById('bottomNavGrid');
+      const pendingCount = (appState.managedMembers || []).filter(m => m.status === 'Pending').length;
+      let items = [];
+
+      if (role === 'Admin') {
+        items = [
+          { tab: 'manage', icon: 'shield-check', label: 'จัดการระบบ' + (pendingCount > 0 ? ` (${pendingCount})` : '') },
+          { tab: 'admin', icon: 'bar-chart-3', label: 'ภาพรวมโครงการ' }
+        ];
+        grid.className = 'max-w-md mx-auto grid grid-cols-2 px-2 pt-1.5 gap-2';
+      } else if (role === 'Committee') {
+        items = [
+          { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
+          { tab: 'track', icon: 'activity', label: 'ส่งผล' },
+          { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
+          { tab: 'admin', icon: 'bar-chart-3', label: 'โครงการ' }
+        ];
+        grid.className = 'max-w-lg mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1';
+      } else {
+        items = [
+          { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
+          { tab: 'track', icon: 'activity', label: 'ส่งผล' },
+          { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' }
+        ];
+        grid.className = 'max-w-md mx-auto grid grid-cols-3 px-2 pt-1.5 gap-1';
+      }
+
+      grid.innerHTML = items.map(it => `
+        <button onclick="switchTab('${it.tab}')" data-tab="${it.tab}" class="b-nav-btn min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 transition">
+          <i data-lucide="${it.icon}" class="w-5 h-5"></i>
+          <span>${it.label}</span>
+        </button>
+      `).join('');
+
+      return items.map(i => i.tab);
+    }
+
+    function enterMainApp() {
+      const user = appState.currentUser;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('headerUserBadge').classList.remove('hidden');
+      document.getElementById('headerUserBadge').classList.add('flex');
+      document.getElementById('bottomNav').classList.remove('hidden');
+
+      document.getElementById('headerUserName').textContent = user.fullName;
+      document.getElementById('headerUserRole').textContent = user.role;
+
+      const allowedTabs = buildRoleNavigation(user.role);
+      const defaultTab = (appState.currentTab && allowedTabs.includes(appState.currentTab))
+        ? appState.currentTab
+        : allowedTabs[0];
+
+      switchTab(defaultTab);
+    }
+
+    function switchTab(tab) {
+      const role = appState.currentUser ? appState.currentUser.role : 'Member';
+      if (role === 'Member' && !['home', 'track', 'hlo'].includes(tab)) tab = 'home';
+      if (role === 'Committee' && tab === 'manage') tab = 'admin';
+
+      appState.currentTab = tab;
+
+      ['home', 'track', 'hlo', 'admin', 'manage'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (t === tab) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.b-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('text-blue-700', 'bg-blue-50', 'font-bold');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('text-blue-700', 'bg-blue-50', 'font-bold');
+          btn.classList.add('text-slate-500');
+        }
+      });
+
+      if (tab === 'home') renderMyHome();
+      if (tab === 'track') renderMyTrackingHistory();
+      if (tab === 'hlo') renderHLOStatusAndForm();
+      if (tab === 'admin') renderAdminDashboard();
+      if (tab === 'manage') renderAdminControlCenter();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== EXERCISE CHECK-IN (MEMBER) ====================
+    function handleExerciseCheckIn(e) {
+      e.preventDefault();
+      const code = document.getElementById('exerciseCodeInput').value.trim();
+      if (!code) return;
+      showLoading('กำลังตรวจสอบรหัสกิจกรรม...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'ไม่สามารถบันทึกแต้มได้', 'error');
+            return;
+          }
+          document.getElementById('exerciseCodeInput').value = '';
+          showToast(res.message);
+          loadDashboardData();
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .submitExerciseCheckIn(appState.token, code);
+    }
+
+    function renderMyHome() {
+      const user = appState.currentUser;
+      if (!user) return;
+
+      document.getElementById('myNoId').textContent = user.noId || 'NS-NEW';
+      document.getElementById('myRoleBadge').textContent = user.role;
+      document.getElementById('myFullName').textContent = user.fullName;
+      document.getElementById('myDepartmentText').textContent = user.department;
+
+      // Exercise Points
+      const exLogs = appState.myExerciseLogs || [];
+      const totalEx = exLogs.reduce((sum, l) => sum + (l.points || 1), 0);
+      const exPct = Math.min(100, Math.round((totalEx / 36) * 100));
+      document.getElementById('myExercisePointsBadge').textContent = `เข้าร่วมแล้ว ${totalEx} / 36 ครั้ง (${exPct}%)`;
+      document.getElementById('myExerciseBar').style.width = exPct + '%';
+
+      const exWrap = document.getElementById('myExerciseHistoryWrap');
+      const exList = document.getElementById('myExerciseHistoryList');
+      if (exLogs.length > 0) {
+        exWrap.classList.remove('hidden');
+        exList.innerHTML = exLogs.slice(-5).reverse().map(l => `
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-blue-100 text-[11px] font-medium text-slate-600 shadow-sm">
+            ✓ ${l.checkInTime}
+          </span>
+        `).join('');
+      } else {
+        exWrap.classList.add('hidden');
+      }
+
+      // HLO Badge
+      const myHlo = appState.myHloLogs;
+      const hloBadge = document.getElementById('myHloBadge');
+      const passedPost = myHlo.find(h => h.testType === 'Post-test' && h.score >= 80);
+      if (passedPost) {
+        hloBadge.textContent = '✓ ผ่านเกณฑ์ HLO (' + passedPost.score + '%)';
+        hloBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 border border-emerald-300/30';
+      } else if (myHlo.length > 0) {
+        const latestHlo = myHlo[myHlo.length - 1];
+        hloBadge.textContent = `${latestHlo.testType}: ${latestHlo.score}%`;
+        hloBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-100 border border-amber-300/30';
+      } else {
+        hloBadge.textContent = 'ยังไม่ประเมิน HLO';
+        hloBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100';
+      }
+
+      // Tracking KPIs
+      const myLogs = [...appState.myTrackingLogs].sort((a, b) => a.weekNo - b.weekNo);
+      const latest = myLogs.length > 0 ? myLogs[myLogs.length - 1] : null;
+      const curWeight = latest ? latest.currentWeight : user.startWeight;
+      const curWaist = latest && latest.currentWaist > 0 ? latest.currentWaist : user.startWaist;
+      const hM = user.startHeight > 0 ? user.startHeight / 100 : 1.65;
+      const curBMI = curWeight > 0 ? +(curWeight / (hM * hM)).toFixed(2) : user.startBMI;
+
+      document.getElementById('kpiCurrentBMI').textContent = curBMI || '-';
+      document.getElementById('kpiBMILabel').textContent = 'เริ่มต้น: ' + user.startBMI + ' • ' + getBMICategory(curBMI);
+      document.getElementById('kpiCurrentWeight').textContent = (curWeight || '-') + ' กก.';
+
+      const wDiff = +(user.startWeight - curWeight).toFixed(2);
+      const wPct = user.startWeight > 0 ? +((wDiff / user.startWeight) * 100).toFixed(1) : 0;
+      const diffEl = document.getElementById('kpiWeightDiff');
+      if (wDiff > 0) {
+        diffEl.textContent = '↓ ลดลง ' + wDiff + ' กก. (' + wPct + '%)';
+        diffEl.className = 'text-[11px] font-semibold text-emerald-600 mt-1';
+      } else if (wDiff < 0) {
+        diffEl.textContent = '↑ เพิ่มขึ้น ' + Math.abs(wDiff) + ' กก.';
+        diffEl.className = 'text-[11px] font-semibold text-rose-600 mt-1';
+      } else {
+        diffEl.textContent = 'เริ่มต้น: ' + user.startWeight + ' กก.';
+        diffEl.className = 'text-[11px] text-slate-500 mt-1';
+      }
+
+      document.getElementById('kpiCurrentWaist').textContent = (curWaist || '-') + ' ซม.';
+      document.getElementById('kpiWaistDiff').textContent = 'เริ่มต้น: ' + (user.startWaist || '-') + ' ซม.';
+
+      const uniqueWeeks = new Set(myLogs.map(l => l.weekNo)).size;
+      document.getElementById('kpiWeeksCount').textContent = uniqueWeeks + ' / 12';
+      document.getElementById('kpiWeeksBar').style.width = Math.min(100, Math.round((uniqueWeeks / 12) * 100)) + '%';
+
+      renderProgressChart(user, myLogs);
+    }
+
+    function renderProgressChart(user, myLogs) {
+      const ctx = document.getElementById('myProgressChart').getContext('2d');
+      if (progressChartInstance) progressChartInstance.destroy();
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+      gradient.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
+      gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+      const labels = ['เริ่มต้น'];
+      const weights = [user.startWeight];
+      myLogs.forEach(l => {
+        labels.push('W' + l.weekNo);
+        weights.push(l.currentWeight);
+      });
+      const targetLine = labels.map(() => +(user.startWeight * 0.97).toFixed(1));
+
+      progressChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'น้ำหนักจริง (กก.)',
+              data: weights,
+              borderColor: '#1d4ed8',
+              backgroundColor: gradient,
+              borderWidth: 3,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 5,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#1d4ed8',
+              pointBorderWidth: 2.5
+            },
+            {
+              label: 'เป้าหมายลด ๓% (' + targetLine[0] + ' กก.)',
+              data: targetLine,
+              borderColor: '#0284c7',
+              borderDash: [6, 5],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16, font: { family: 'Prompt' } } },
+            tooltip: { backgroundColor: '#0f172a', padding: 12, cornerRadius: 12 }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: false, grid: { color: 'rgba(148, 163, 184, 0.15)' } }
+          }
+        }
+      });
+    }
+
+    // ==================== WEEKLY TRACKING ====================
+    function previewMealPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        appState.mealPhotoBase64 = '';
+        document.getElementById('mealPhotoPreviewWrap').classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          appState.mealPhotoBase64 = dataUrl;
+          appState.mealPhotoMime = 'image/jpeg';
+          document.getElementById('mealPhotoPreview').src = dataUrl;
+          document.getElementById('mealPhotoPreviewWrap').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleWeeklySubmit(e) {
+      e.preventDefault();
+      const payload = {
+        weekNo: document.getElementById('trackWeekNo').value,
+        currentWeight: document.getElementById('trackWeight').value,
+        currentWaist: document.getElementById('trackWaist').value || 0,
+        mealPhotoBase64: appState.mealPhotoBase64,
+        mealPhotoMime: appState.mealPhotoMime
+      };
+      showLoading('กำลังบันทึกข้อมูลรายสัปดาห์...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error');
+            return;
+          }
+          appState.mealPhotoBase64 = '';
+          document.getElementById('trackPhotoInput').value = '';
+          document.getElementById('mealPhotoPreviewWrap').classList.add('hidden');
+          showToast(res.mode === 'updated' ? 'อัปเดตข้อมูลสัปดาห์นี้เรียบร้อย!' : 'บันทึกข้อมูลรายสัปดาห์เรียบร้อย!');
+          loadDashboardData();
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .submitWeeklyLog(appState.token, payload);
+    }
+
+    function renderMyTrackingHistory() {
+      const tbody = document.getElementById('myTrackingTableBody');
+      const myLogs = [...appState.myTrackingLogs].sort((a, b) => b.weekNo - a.weekNo);
+      if (myLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีประวัติการส่งผล</td></tr>';
+        return;
+      }
+      tbody.innerHTML = myLogs.map(l => `
+        <tr class="hover:bg-blue-50/40 transition">
+          <td class="py-3 px-2.5 font-semibold text-blue-700">สัปดาห์ที่ ${l.weekNo}</td>
+          <td class="py-3 px-2.5 font-medium">${l.currentWeight}</td>
+          <td class="py-3 px-2.5">${l.currentWaist || '-'}</td>
+          <td class="py-3 px-2.5">${l.mealPhotoUrl ? `<a href="${l.mealPhotoUrl}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100">ดูภาพ</a>` : '<span class="text-slate-400">-</span>'}</td>
+          <td class="py-3 px-2.5 text-xs text-slate-500">${l.submitDate}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== HLO SMART LOCKING & RETAKE ====================
+    function renderHLOQuestions() {
+      document.getElementById('hloQuestionsContainer').innerHTML = HLO_QUESTIONS.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+          <p class="text-sm font-semibold text-slate-800 mb-3">${item.q}</p>
+          <div class="space-y-2">
+            ${item.options.map((opt, oIdx) => `
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-blue-400 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/70 transition min-h-[46px]">
+                <input type="radio" name="hlo_q_${idx}" value="${oIdx}" required class="mt-0.5 w-4 h-4 accent-blue-700">
+                <span class="text-sm text-slate-700 leading-snug">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHLOStatusAndForm() {
+      const logs = appState.myHloLogs || [];
+      const preLog = logs.find(l => l.testType === 'Pre-test');
+      const postLogs = logs.filter(l => l.testType === 'Post-test');
+      const passedPost = postLogs.find(l => l.score >= 80);
+      const latestPost = postLogs.length > 0 ? postLogs[postLogs.length - 1] : null;
+
+      // Update Pre-test status card
+      if (preLog) {
+        document.getElementById('hloPreStatusText').textContent = `คะแนน ${preLog.score}% (${preLog.timestamp})`;
+        document.getElementById('hloPreStatusBadge').textContent = 'ทำเรียบร้อยแล้ว';
+        document.getElementById('hloPreStatusBadge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800';
+      } else {
+        document.getElementById('hloPreStatusText').textContent = 'ยังไม่ได้ทำแบบประเมิน';
+        document.getElementById('hloPreStatusBadge').textContent = 'รอดำเนินการ';
+        document.getElementById('hloPreStatusBadge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+      }
+
+      // Update Post-test status card
+      if (passedPost) {
+        document.getElementById('hloPostStatusText').textContent = `คะแนน ${passedPost.score}% (${passedPost.timestamp})`;
+        document.getElementById('hloPostStatusBadge').textContent = '✓ ผ่านเกณฑ์แล้ว';
+        document.getElementById('hloPostStatusBadge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      } else if (latestPost) {
+        document.getElementById('hloPostStatusText').textContent = `ครั้งล่าสุด ${latestPost.score}% (เกณฑ์ ≥ 80%)`;
+        document.getElementById('hloPostStatusBadge').textContent = 'ยังไม่ผ่าน • ทำซ้ำได้';
+        document.getElementById('hloPostStatusBadge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      } else if (!appState.postTestOpen) {
+        document.getElementById('hloPostStatusText').textContent = 'ผู้ดูแลยังไม่เปิดรับคำตอบ';
+        document.getElementById('hloPostStatusBadge').textContent = 'ปิดชั่วคราว';
+        document.getElementById('hloPostStatusBadge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500';
+      } else {
+        document.getElementById('hloPostStatusText').textContent = 'พร้อมทำแบบประเมิน';
+        document.getElementById('hloPostStatusBadge').textContent = 'เปิดรับคำตอบ';
+        document.getElementById('hloPostStatusBadge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800';
+      }
+
+      // Auto-select Post-test if Pre-test already done
+      const selectEl = document.getElementById('hloTestType');
+      if (preLog && !passedPost && appState.postTestOpen) {
+        selectEl.value = 'Post-test';
+      }
+      updateHLOFormState();
+    }
+
+    function updateHLOFormState() {
+      const testType = document.getElementById('hloTestType').value;
+      const logs = appState.myHloLogs || [];
+      const preLog = logs.find(l => l.testType === 'Pre-test');
+      const postLogs = logs.filter(l => l.testType === 'Post-test');
+      const passedPost = postLogs.find(l => l.score >= 80);
+      const latestPost = postLogs.length > 0 ? postLogs[postLogs.length - 1] : null;
+
+      const lockedBox = document.getElementById('hloLockedBox');
+      const retakeBanner = document.getElementById('hloRetakeBanner');
+      const form = document.getElementById('hloQuizForm');
+
+      lockedBox.classList.add('hidden');
+      retakeBanner.classList.add('hidden');
+      form.classList.remove('hidden');
+
+      if (testType === 'Pre-test' && preLog) {
+        form.classList.add('hidden');
+        lockedBox.className = 'mt-5 p-6 rounded-2xl text-center space-y-2 border bg-blue-50/70 border-blue-200';
+        lockedBox.innerHTML = `
+          <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-700 mx-auto flex items-center justify-center"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
+          <h4 class="text-base font-bold text-blue-950">คุณทำแบบประเมิน Pre-test เรียบร้อยแล้ว</h4>
+          <p class="text-sm text-blue-800">คะแนนที่ได้: <strong>${preLog.score}%</strong> (บันทึกเมื่อ ${preLog.timestamp})</p>
+          <p class="text-xs text-slate-500">กรุณาเลือก <strong>Post-test (หลังอบรม)</strong> จากตัวเลือกด้านบนเมื่อถึงช่วงประเมินหลังอบรม</p>
+        `;
+        lockedBox.classList.remove('hidden');
+      } else if (testType === 'Post-test') {
+        if (passedPost) {
+          form.classList.add('hidden');
+          lockedBox.className = 'mt-5 p-6 rounded-2xl text-center space-y-2 border bg-emerald-50/80 border-emerald-200';
+          lockedBox.innerHTML = `
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center"><i data-lucide="award" class="w-6 h-6"></i></div>
+            <h4 class="text-base font-bold text-emerald-950">ยินดีด้วย! คุณสอบผ่านเกณฑ์ Post-test เรียบร้อยแล้ว</h4>
+            <p class="text-sm text-emerald-800">คะแนนที่ได้: <strong>${passedPost.score}%</strong> (เกณฑ์ผ่าน ≥ ๘๐%)</p>
+            <p class="text-xs text-emerald-700">บันทึกผลสำเร็จแล้ว ไม่จำเป็นต้องทำแบบประเมินซ้ำอีก</p>
+          `;
+          lockedBox.classList.remove('hidden');
+        } else if (!appState.postTestOpen) {
+          form.classList.add('hidden');
+          lockedBox.className = 'mt-5 p-6 rounded-2xl text-center space-y-2 border bg-slate-50 border-slate-200';
+          lockedBox.innerHTML = `
+            <div class="w-12 h-12 rounded-full bg-slate-200 text-slate-600 mx-auto flex items-center justify-center"><i data-lucide="lock" class="w-6 h-6"></i></div>
+            <h4 class="text-base font-bold text-slate-800">ยังไม่เปิดให้ทำแบบประเมิน Post-test</h4>
+            <p class="text-xs text-slate-500">กรุณารอผู้ดูแลโครงการเปิดรับคำตอบในวันอบรมครับ</p>
+          `;
+          lockedBox.classList.remove('hidden');
+        } else if (latestPost) {
+          retakeBanner.textContent = `คะแนน Post-test ครั้งล่าสุดของคุณคือ ${latestPost.score}% (ยังไม่ถึงเกณฑ์ ๘๐%) — คุณสามารถทบทวนและทำแบบประเมินซ้ำได้ด้านล่างครับ`;
+          retakeBanner.classList.remove('hidden');
+        }
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleHLOSubmit(e) {
+      e.preventDefault();
+      let correct = 0;
+      HLO_QUESTIONS.forEach((item, idx) => {
+        const checked = document.querySelector(`input[name="hlo_q_${idx}"]:checked`);
+        if (checked && parseInt(checked.value, 10) === item.ans) correct++;
+      });
+      const scorePct = Math.round((correct / HLO_QUESTIONS.length) * 100);
+      const testType = document.getElementById('hloTestType').value;
+
+      showLoading('กำลังบันทึกผลประเมิน HLO...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error');
+            return;
+          }
+          document.getElementById('hloQuizForm').reset();
+          showToast(`ได้คะแนน ${scorePct}% (${res.resultStatus})`, scorePct >= 80 ? 'success' : 'error');
+          loadDashboardData();
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .submitHLOAssessment(appState.token, { testType, score: scorePct });
+    }
+
+    // ==================== ADMIN & COMMITTEE DASHBOARD ====================
+    function renderAdminDashboard() {
+      const s = appState.aggregateSummary;
+      if (!s) return;
+
+      document.getElementById('admTotalMembers').textContent = s.totalMembers + ' คน';
+      document.getElementById('admHloPassed').textContent = s.hloPassedCount + ' คน';
+      document.getElementById('admHloRate').textContent = 'ร้อยละ ' + s.hloPassRate + '%';
+      document.getElementById('admTotalLost').textContent = s.totalWeightLost + ' กก.';
+      document.getElementById('admTargetAchieved').textContent = s.targetAchievedCount + ' คน';
+      document.getElementById('admTargetRate').textContent = 'ร้อยละ ' + s.targetAchievedRate + '% (เกณฑ์ ≥ ๕๐%)';
+
+      document.getElementById('admDeptTableBody').innerHTML = s.deptStats.map(d => `
+        <tr class="hover:bg-blue-50/40 transition">
+          <td class="py-3 px-3 font-medium text-slate-800">${d.department}</td>
+          <td class="py-3 px-3 text-center font-bold ${d.count > 0 ? 'text-blue-700' : 'text-slate-400'}">${d.count}</td>
+          <td class="py-3 px-3 text-center">${d.count > 0 ? d.avgWeight : '-'}</td>
+          <td class="py-3 px-3 text-center">${d.count > 0 ? d.avgBMI : '-'}</td>
+          <td class="py-3 px-3 text-center">${d.count > 0 ? d.avgWaist : '-'}</td>
+        </tr>
+      `).join('');
+
+      const topBody = document.getElementById('admTopTableBody');
+      if (!appState.topPerformers || appState.topPerformers.length === 0) {
+        topBody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลผู้เข้าร่วม</td></tr>';
+      } else {
+        topBody.innerHTML = appState.topPerformers.map((p, idx) => `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="py-3 px-3 font-bold text-blue-700">#${idx + 1}</td>
+            <td class="py-3 px-3 font-medium text-slate-800">${p.fullName}</td>
+            <td class="py-3 px-3 text-xs text-slate-500">${p.department}</td>
+            <td class="py-3 px-3 text-center font-bold ${p.weightLossPct >= 3 ? 'text-emerald-600' : 'text-slate-700'}">${p.weightLossPct}%</td>
+            <td class="py-3 px-3 text-center">${p.weeksSubmitted} / 12</td>
+            <td class="py-3 px-3 text-center font-semibold text-blue-700">${p.exercisePoints || 0}</td>
+            <td class="py-3 px-3 text-center">${p.hloPassed ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">ผ่าน</span>' : '<span class="text-xs text-slate-400">-</span>'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // ==================== ADMIN CONTROL CENTER ====================
+    function renderAdminControlCenter() {
+      // 1. Exercise Code Countdown
+      startAdminCodeCountdown();
+
+      // 2. Post-test Toggle Status
+      const lbl = document.getElementById('postTestToggleLabel');
+      const btn = document.getElementById('postTestToggleBtn');
+      if (appState.postTestOpen) {
+        lbl.textContent = '● เปิดรับคำตอบ Post-test';
+        lbl.className = 'text-xs font-bold text-emerald-600';
+        btn.textContent = 'ปิดรับคำตอบ';
+        btn.className = 'min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+      } else {
+        lbl.textContent = '● ปิดรับคำตอบ Post-test';
+        lbl.className = 'text-xs font-bold text-slate-500';
+        btn.textContent = 'เปิดรับคำตอบ';
+        btn.className = 'min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800 transition';
+      }
+
+      // 3. Members Table
+      const list = appState.managedMembers || [];
+      const tbody = document.getElementById('manageMembersBody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">ไม่มีข้อมูลสมาชิก</td></tr>';
+        return;
+      }
+
+      const sorted = [...list].sort((a, b) => {
+        if (a.status === 'Pending' && b.status !== 'Pending') return -1;
+        if (a.status !== 'Pending' && b.status === 'Pending') return 1;
+        return 0;
+      });
+
+      tbody.innerHTML = sorted.map(m => {
+        const statusBadge = m.status === 'Approved'
+          ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>อนุมัติแล้ว</span>'
+          : m.status === 'Pending'
+          ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>รออนุมัติ</span>'
+          : '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>ปฏิเสธ</span>';
+
+        return `
+          <tr class="hover:bg-slate-50 transition ${m.status === 'Pending' ? 'bg-amber-50/30' : ''}">
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-800">${m.fullName}</div>
+              <div class="text-[11px] text-slate-400 font-mono">${m.noId}</div>
+            </td>
+            <td class="py-3 px-3 text-xs font-mono text-slate-600">${m.username || '<span class="text-slate-400 italic">(ข้อมูลเดิม)</span>'}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${m.department}</td>
+            <td class="py-3 px-3">
+              <select onchange="updateUserAccess('${m.noId}', '${m.username}', this.value, '${m.status}')" class="min-h-[38px] px-2.5 py-1 rounded-xl border border-slate-200 text-xs font-medium bg-white outline-none focus:ring-2 focus:ring-blue-500/30">
+                <option value="Member" ${m.role === 'Member' ? 'selected' : ''}>Member</option>
+                <option value="Committee" ${m.role === 'Committee' ? 'selected' : ''}>Committee</option>
+                <option value="Admin" ${m.role === 'Admin' ? 'selected' : ''}>Admin</option>
+              </select>
+            </td>
+            <td class="py-3 px-3">${statusBadge}</td>
+            <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+              ${m.status !== 'Approved' ? `<button onclick="updateUserAccess('${m.noId}', '${m.username}', '${m.role}', 'Approved')" class="min-h-[36px] px-3 py-1 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold shadow-sm transition">อนุมัติ</button>` : ''}
+              ${m.status !== 'Rejected' && m.username !== 'admin' ? `<button onclick="updateUserAccess('${m.noId}', '${m.username}', '${m.role}', 'Rejected')" class="min-h-[36px] px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">ปฏิเสธ</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function startAdminCodeCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      const updateTimer = () => {
+        const codeEl = document.getElementById('adminActiveCodeDisplay');
+        const cdEl = document.getElementById('adminCodeCountdown');
+        const remaining = appState.activeExerciseExpiresAt - Date.now();
+        if (appState.activeExerciseCode && remaining > 0) {
+          const mins = Math.floor(remaining / 60000);
+          const secs = Math.floor((remaining % 60000) / 1000);
+          codeEl.textContent = appState.activeExerciseCode;
+          cdEl.textContent = `เหลือเวลา ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        } else {
+          codeEl.textContent = '------';
+          cdEl.textContent = 'หมดอายุ / ยังไม่เปิดรหัส';
+          if (countdownInterval) clearInterval(countdownInterval);
+        }
+      };
+      updateTimer();
+      countdownInterval = setInterval(updateTimer, 1000);
+    }
+
+    function handleGenerateExerciseCode() {
+      showLoading('กำลังสุ่มรหัสกิจกรรม ๖ หลัก...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'สุ่มรหัสไม่สำเร็จ', 'error');
+            return;
+          }
+          appState.activeExerciseCode = res.code;
+          appState.activeExerciseExpiresAt = res.expiresAt;
+          startAdminCodeCountdown();
+          showToast(`สร้างรหัส ${res.code} แล้ว (ใช้งานได้ ๓๐ นาที)`);
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .adminGenerateExerciseCode(appState.token);
+    }
+
+    function copyActiveCode() {
+      if (!appState.activeExerciseCode || appState.activeExerciseExpiresAt <= Date.now()) {
+        showToast('ยังไม่มีรหัสที่ใช้งานได้ กรุณากดสุ่มรหัสใหม่', 'error');
+        return;
+      }
+      navigator.clipboard.writeText(appState.activeExerciseCode)
+        .then(() => showToast('คัดลอกรหัส ' + appState.activeExerciseCode + ' เรียบร้อย'))
+        .catch(() => showToast('รหัสปัจจุบัน: ' + appState.activeExerciseCode));
+    }
+
+    function handleTogglePostTest() {
+      const nextState = !appState.postTestOpen;
+      showLoading('กำลังอัปเดตสถานะ Post-test...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'อัปเดตไม่สำเร็จ', 'error');
+            return;
+          }
+          appState.postTestOpen = res.postTestOpen;
+          renderAdminControlCenter();
+          showToast(res.postTestOpen ? 'เปิดรับคำตอบ HLO Post-test แล้ว' : 'ปิดรับคำตอบ HLO Post-test ชั่วคราว');
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .adminTogglePostTest(appState.token, nextState);
+    }
+
+    function updateUserAccess(targetNoId, targetUsername, role, status) {
+      showLoading('กำลังอัปเดตสิทธิ์...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'อัปเดตไม่สำเร็จ', 'error');
+            return;
+          }
+          showToast('อัปเดตสิทธิ์เรียบร้อยแล้ว');
+          loadDashboardData();
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        })
+        .adminUpdateMemberAccess(appState.token, { targetNoId, targetUsername, role, status });
+    }
+  </script>
+</body>
+</html>
