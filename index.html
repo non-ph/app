@@ -174,7 +174,34 @@
           </div>
         </div>
 
-        <div class="p-4 pb-0">
+        <!-- LINE Connected Banner (Auto-shown when opened in LINE LIFF) -->
+        <div id="lineProfileBanner" class="hidden mx-5 mt-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+          <img id="lineAvatarImg" src="" alt="LINE" class="w-10 h-10 rounded-full border-2 border-white shadow-sm object-cover hidden">
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-semibold text-emerald-700">เชื่อมต่อบัญชี LINE แล้ว (ไม่ต้องล็อกอินซ้ำ)</p>
+            <p id="lineDisplayNameText" class="text-sm font-bold text-slate-800 truncate">-</p>
+          </div>
+        </div>
+
+        <!-- Pending Approval Status Box (for LINE users awaiting Admin approval) -->
+        <div id="linePendingBox" class="hidden p-6 text-center space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 mx-auto flex items-center justify-center">
+            <i data-lucide="clock" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">อยู่ระหว่างรอผู้ดูแลระบบอนุมัติสิทธิ์</h3>
+            <p id="linePendingMsg" class="text-xs text-slate-500 mt-1.5 leading-relaxed">ระบบได้รับข้อมูลการลงทะเบียนของคุณแล้ว เมื่อแอดมินกดอนุมัติ คุณจะเข้าใช้งานได้อัตโนมัติทันทีครับ</p>
+          </div>
+          <button onclick="bootstrapApp()" class="w-full min-h-[46px] btn-primary text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>ตรวจสอบสถานะอนุมัติอีกครั้ง</span>
+          </button>
+          <button onclick="showAdminLoginFallback()" class="text-xs font-medium text-slate-400 hover:text-blue-700 underline pt-1">
+            เข้าสู่ระบบสำหรับผู้ดูแล (Admin)
+          </button>
+        </div>
+
+        <div id="authModeTabs" class="p-4 pb-0">
           <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100">
             <button id="btnModeLogin" onclick="setAuthMode('login')" class="min-h-[42px] rounded-xl text-sm font-semibold text-blue-700 bg-white shadow-sm transition">
               เข้าสู่ระบบ
@@ -220,7 +247,7 @@
               <option value="">-- เลือกกลุ่มงาน --</option>
             </select>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="regCredsGroup" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้ใช้ (Username) *</label>
               <input type="text" id="regUsername" required pattern="[a-z0-9._-]+" placeholder="ภาษาอังกฤษ/ตัวเลข" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
@@ -813,7 +840,10 @@
       mealPhotoBase64: '',
       mealPhotoMime: '',
       lineUid: '',
-      lineDisplayName: ''
+      lineDisplayName: '',
+      linePictureUrl: '',
+      lineStatus: '',
+      loggedInViaLine: false
     };
 
     let progressChartInstance = null;
@@ -885,19 +915,54 @@
 
       if (window.liff && LIFF_ID && LIFF_ID !== 'REPLACE_WITH_LIFF_ID') {
         try {
-          showLoading('กำลังเชื่อมต่อบัญชี LINE...');
+          showLoading('กำลังเข้าสู่ระบบด้วย LINE อัตโนมัติ...');
           await liff.init({ liffId: LIFF_ID });
           if (liff.isLoggedIn()) {
             const profile = await liff.getProfile();
             appState.lineUid = profile.userId || '';
             appState.lineDisplayName = profile.displayName || '';
-            if (!appState.token && appState.lineUid) {
+            appState.linePictureUrl = profile.pictureUrl || '';
+
+            // Show LINE profile banner in auth view
+            if (appState.lineDisplayName) {
+              document.getElementById('lineDisplayNameText').textContent = appState.lineDisplayName;
+              document.getElementById('lineProfileBanner').classList.remove('hidden');
+              if (appState.linePictureUrl) {
+                const av = document.getElementById('lineAvatarImg');
+                av.src = appState.linePictureUrl;
+                av.classList.remove('hidden');
+              }
+            }
+
+            // Hide Username/Password fields for seamless LINE registration
+            if (appState.lineUid) {
+              const cg = document.getElementById('regCredsGroup');
+              if (cg) cg.classList.add('hidden');
+              document.getElementById('regUsername').removeAttribute('required');
+              document.getElementById('regPassword').removeAttribute('required');
+            }
+
+            if (appState.lineUid) {
               const lineRes = await callApi('loginWithLine', { lineUid: appState.lineUid });
-              if (lineRes && lineRes.ok && lineRes.registered && lineRes.status === 'Approved' && lineRes.token) {
-                appState.token = lineRes.token;
-                localStorage.setItem('nonsila_auth_token', lineRes.token);
-              } else if (lineRes && lineRes.registered && lineRes.error) {
-                showToast(lineRes.error, 'error');
+              if (lineRes && lineRes.ok && lineRes.registered) {
+                if (lineRes.status === 'Approved' && lineRes.token) {
+                  appState.token = lineRes.token;
+                  appState.loggedInViaLine = true;
+                  localStorage.setItem('nonsila_auth_token', lineRes.token);
+                  loadDashboardData();
+                  return;
+                } else {
+                  // Pending or Rejected -> load logo then show pending screen
+                  const pub = await callApi('getPublicBootstrap');
+                  hideLoading();
+                  if (pub && pub.ok) {
+                    appState.departments = pub.departments || [];
+                    applyHospitalLogo(pub.logoDataUri);
+                    populateDepartments();
+                  }
+                  showLinePendingView(lineRes.error || 'บัญชีของคุณอยู่ระหว่างรอแอดมินอนุมัติสิทธิ์');
+                  return;
+                }
               }
             }
           } else if (liff.isInClient()) {
@@ -922,8 +987,9 @@
               populateDepartments();
             }
             showAuthView();
-            if (appState.lineUid && !appState.token) {
-              showToast('เชื่อมต่อ LINE สำเร็จ! หากยังไม่เคยลงทะเบียน กดแท็บลงทะเบียนใหม่ได้เลยครับ');
+            if (appState.lineUid) {
+              // Auto-open Register tab for first-time LINE users (no password needed)
+              setAuthMode('register');
             }
           })
           .withFailureHandler(() => {
@@ -1059,12 +1125,18 @@
 
     function handleRegister(e) {
       e.preventDefault();
+      let usernameVal = document.getElementById('regUsername').value.trim();
+      let passwordVal = document.getElementById('regPassword').value;
+      if (appState.lineUid) {
+        usernameVal = 'line_' + appState.lineUid.slice(-10).toLowerCase().replace(/[^a-z0-9]/g, '');
+        passwordVal = appState.lineUid.slice(0, 12);
+      }
       const payload = {
         fullName: document.getElementById('regFullName').value.trim(),
         department: document.getElementById('regDepartment').value,
         lineUid: appState.lineUid || '',
-        username: document.getElementById('regUsername').value.trim(),
-        password: document.getElementById('regPassword').value,
+        username: usernameVal,
+        password: passwordVal,
         startWeight: document.getElementById('regWeight').value,
         startHeight: document.getElementById('regHeight').value,
         startWaist: document.getElementById('regWaist').value || 0
@@ -1080,13 +1152,34 @@
           showToast(res.message);
           document.getElementById('registerBox').reset();
           document.getElementById('regBMIPreview').classList.add('hidden');
-          setAuthMode('login');
+          if (appState.lineUid) {
+            appState.lineStatus = 'Pending';
+            showLinePendingView(res.message);
+          } else {
+            setAuthMode('login');
+          }
         })
         .withFailureHandler(err => {
           hideLoading();
           showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
         })
         .registerMember(payload);
+    }
+
+    function showLinePendingView(msg) {
+      showAuthView();
+      document.getElementById('authModeTabs').classList.add('hidden');
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('registerBox').classList.add('hidden');
+      document.getElementById('linePendingBox').classList.remove('hidden');
+      if (msg) document.getElementById('linePendingMsg').textContent = msg;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showAdminLoginFallback() {
+      document.getElementById('linePendingBox').classList.add('hidden');
+      document.getElementById('authModeTabs').classList.remove('hidden');
+      setAuthMode('login');
     }
 
     function logoutUser() {
