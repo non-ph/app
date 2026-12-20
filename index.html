@@ -199,6 +199,9 @@
           <button onclick="showAdminLoginFallback()" class="text-xs font-medium text-slate-400 hover:text-blue-700 underline pt-1">
             เข้าสู่ระบบสำหรับผู้ดูแล (Admin)
           </button>
+          <button onclick="openSportsQuickJoin()" class="block w-full text-xs font-semibold text-orange-600 hover:text-orange-700 underline pt-1">
+            🎉 ข้ามไปร่วมกิจกรรมกีฬาสีปีใหม่ก่อน (ไม่ต้องรออนุมัติ)
+          </button>
         </div>
 
         <div id="authModeTabs" class="p-4 pb-0">
@@ -282,6 +285,44 @@
             <span>ส่งคำขอลงทะเบียน</span>
           </button>
         </form>
+
+        <!-- Sports Quick Join Panel (บุคลากรทั่วไป ไม่ต้องมีข้อมูลน้ำหนัก ลงชื่อเข้ากีฬาสีได้เลย) -->
+        <div id="sportsQuickJoinBox" class="hidden p-6 space-y-3.5 border-t border-slate-100 bg-gradient-to-br from-orange-50/70 via-white to-rose-50/70">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="party-popper" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">ร่วมกิจกรรมกีฬาสีปีใหม่ 🎉</h3>
+              <p class="text-xs text-slate-500">ลงชื่อเร็ว ๓๐ วินาที ไม่ต้องลงทะเบียนโครงการลดอ้วน จับฉลากเข้า ๔ สีอัตโนมัติ</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
+            <input type="text" id="sportsQuickName" required placeholder="เช่น นางสาวสมใจ รักสุขภาพ" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 outline-none transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">กลุ่มงาน / ฝ่าย <span class="text-rose-500">*</span></label>
+            <select id="sportsQuickDept" required class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 outline-none transition">
+              <option value="">-- เลือกกลุ่มงาน --</option>
+            </select>
+          </div>
+          <button onclick="handleSportsQuickJoin()" class="w-full min-h-[48px] text-white font-semibold rounded-xl flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-105 shadow-md transition">
+            <i data-lucide="footprints" class="w-4 h-4"></i>
+            <span>จับฉลากเข้าทีม & เริ่มสะสมก้าว</span>
+          </button>
+          <button onclick="backToAuthModes()" class="w-full text-xs font-medium text-slate-400 hover:text-blue-700 underline pt-1">
+            ← กลับหน้าเข้าสู่ระบบ / ลงทะเบียนโครงการ
+          </button>
+        </div>
+
+        <!-- Sports Teaser (สำหรับผู้ที่ยังไม่ได้เข้าสู่ระบบ) -->
+        <div id="sportsJoinTeaser" class="mx-5 mb-5 mt-4">
+          <button onclick="openSportsQuickJoin()" class="w-full min-h-[46px] px-4 rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50/60 hover:bg-orange-100/70 text-orange-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+            <span>เฉพาะกิจ! ร่วมกิจกรรม "กีฬาสีปีใหม่ ๔ สี" (ลงชื่ออย่างเดียว ไม่ต้องลงทะเบียนโครงการ)</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -601,6 +642,189 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 4: NEW YEAR SPORTS DAY (กีฬาสีปีใหม่ เดิน-วิ่งนับก้าว ๔ สี) ==================== -->
+    <section id="tab-sports" class="hidden fade-in space-y-5">
+
+      <!-- Activity Banner -->
+      <div class="rounded-3xl p-5 md:p-6 text-white shadow-lg relative overflow-hidden bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600">
+        <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-white/15 blur-2xl"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg md:text-xl font-bold tracking-tight">🎉 กีฬาสีปีใหม่ — แข่งเดิน-วิ่งนับก้าว ๔ สี</h2>
+            <p class="text-xs text-orange-50 mt-1" id="sportsBannerSub">ช่วงเวลาแข่งขัน: -</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[11px] text-orange-100">เหลือเวลาอีก</p>
+            <p id="sportsDaysLeft" class="text-2xl font-bold">- วัน</p>
+          </div>
+        </div>
+        <p class="relative z-10 mt-3 text-[11px] bg-white/15 rounded-xl px-3 py-2 leading-relaxed border border-white/10">
+          🏆 ทีมชนะตัดสินด้วย <strong>"วันสมบูรณ์เฉลี่ยต่อคน"</strong> (ส่งก้าวจริง ≥ ๗,๐๐๐ ก้าว/วัน = ๑ วันสมบูรณ์) •
+          นับก้าวได้ไม่เกิน ๒๕,๐๐๐ ก้าว/วัน • ต้องแนบภาพถ่ายหลักฐานจำนวนก้าว • คณะกรรมการสุ่มตรวจหลักฐานทุกวัน
+        </p>
+      </div>
+
+      <!-- Join Card (แสดงเมื่อยังไม่ได้เข้าร่วม) -->
+      <div id="sportsJoinCard" class="hidden modern-card rounded-3xl p-5 md:p-6 border-orange-200/80 bg-gradient-to-br from-white via-orange-50/40 to-rose-50/50">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">ร่วมทีมกีฬาสีปีใหม่</h3>
+            <p class="text-xs text-slate-500">ระบบจับฉลากเข้า ๑ ใน ๔ สีอัตโนมัติ (ผสมทุกกลุ่มงาน) ลงชื่อครั้งเดียวใช้ได้ตลอด</p>
+          </div>
+        </div>
+        <form onsubmit="handleSportsJoin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
+            <input type="text" id="sportsJoinName" required placeholder="เช่น นายสมชาย รักออกกำลังกาย" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 outline-none transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">กลุ่มงาน / ฝ่าย <span class="text-rose-500">*</span></label>
+            <select id="sportsJoinDept" required class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 outline-none transition">
+              <option value="">-- เลือกกลุ่มงาน --</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full min-h-[48px] text-white font-semibold rounded-xl flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-105 shadow-md transition">
+            <i data-lucide="party-popper" class="w-4 h-4"></i>
+            <span>จับฉลากเข้าทีม & เข้าร่วมกิจกรรม</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Team Standing Cards -->
+      <div>
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h3 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+            <span>ตารางคะแนน ๔ สี (อัปเดตทุกครั้งที่มีการส่งผล)</span>
+          </h3>
+          <button onclick="loadSportsData()" class="min-h-[38px] px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-[11px] font-semibold text-slate-600 shadow-sm flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3 text-orange-500"></i> รีเฟรช
+          </button>
+        </div>
+        <div id="sportsTeamCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- My Sports Card + Daily Step Submit -->
+      <div id="sportsMyCard" class="hidden modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+              <i data-lucide="footprints" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">ส่งจำนวนก้าวของฉันวันนี้</h3>
+              <p class="text-xs text-slate-500" id="sportsMySubText">-</p>
+            </div>
+          </div>
+          <span id="sportsMyTeamBadge" class="text-xs font-bold px-3 py-1.5 rounded-full">-</span>
+        </div>
+
+        <!-- My stats pills -->
+        <div class="grid grid-cols-3 gap-2.5 mt-4">
+          <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-center">
+            <p class="text-lg font-bold text-slate-900" id="sportMyTotalSteps">0</p>
+            <p class="text-[10px] text-slate-500 font-medium">ก้าวสะสม (นับ)</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-center">
+            <p class="text-lg font-bold text-emerald-600" id="sportMyPerfectDays">0</p>
+            <p class="text-[10px] text-slate-500 font-medium">วันสมบูรณ์ (≥ ๗,๐๐๐)</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-center">
+            <p class="text-lg font-bold text-orange-600" id="sportMySubmits">0</p>
+            <p class="text-[10px] text-slate-500 font-medium">วันที่ส่งผล</p>
+          </div>
+        </div>
+
+        <!-- Today status banner -->
+        <div id="sportTodayBanner" class="hidden mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium"></div>
+
+        <form onsubmit="handleStepsSubmit(event)" class="mt-4 space-y-3.5" id="sportsStepsForm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">จำนวนก้าววันนี้ (จากแอป Health / smartwatch) <span class="text-rose-500">*</span></label>
+            <input type="number" min="1" max="60000" id="sportStepsInput" required placeholder="เช่น 8,240 ก้าว" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 outline-none transition">
+            <p class="text-[11px] text-slate-400 mt-1">ระบบนับให้สูงสุด ๒๕,๐๐๐ ก้าว/วัน • ส่งใหม่เพื่อแก้ไขได้ภายในวันเดียวกัน</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ภาพถ่ายหลักฐานจำนวนก้าว <span class="text-rose-500">*</span></label>
+            <label for="sportPhotoInput" class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-orange-200 bg-orange-50/40 hover:bg-orange-50 cursor-pointer transition text-center">
+              <div class="w-10 h-10 rounded-full bg-white shadow-sm text-orange-500 flex items-center justify-center mb-2">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+              </div>
+              <span class="text-sm font-semibold text-orange-700">แตะเพื่อถ่ายภาพ/เลือกภาพหน้าจอจำนวนก้าว</span>
+              <span class="text-[11px] text-slate-500 mt-0.5">ควรเห็นตัวเลขก้าวชัดเจน • ระบบย่อภาพอัตโนมัติ</span>
+              <input type="file" id="sportPhotoInput" accept="image/*" onchange="previewStepPhoto(event)" class="hidden">
+            </label>
+            <div id="sportPhotoPreviewWrap" class="hidden mt-3">
+              <img id="sportPhotoPreview" src="" alt="ตัวอย่างภาพหลักฐาน" class="max-h-52 rounded-2xl border border-slate-200 shadow-sm object-cover">
+            </div>
+          </div>
+          <button type="submit" id="sportSubmitBtn" class="w-full min-h-[48px] text-white font-semibold rounded-xl flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-105 shadow-md transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>ส่งก้าววันนี้ให้ทีม</span>
+          </button>
+        </form>
+
+        <!-- My recent logs -->
+        <div id="sportMyLogsWrap" class="hidden mt-5 pt-4 border-t border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-500 mb-2">ประวัติการส่งของฉัน (ล่าสุด ๑๔ วัน):</p>
+          <div id="sportMyLogsList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Audit Card (Committee & Admin only) -->
+      <div id="sportsAuditCard" class="hidden modern-card rounded-3xl p-5 md:p-6 border-indigo-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="search-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">สุ่มตรวจหลักฐานการส่งก้าว (Committee / Admin)</h3>
+              <p class="text-xs text-slate-500">ระบบสุ่ม ๕ รายการของวันนี้เพื่อยืนยันความถูกต้อง</p>
+            </div>
+          </div>
+          <button onclick="renderSportsAudit()" class="min-h-[42px] px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="dices" class="w-3.5 h-3.5"></i> สุ่มตรวจวันนี้
+          </button>
+        </div>
+        <div id="sportsAuditList" class="space-y-3"></div>
+      </div>
+
+      <!-- Admin: Activity Config Card -->
+      <div id="sportsAdminCfgCard" class="hidden modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="settings-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">ตั้งค่ากิจกรรมกีฬาสี (Admin)</h3>
+            <p class="text-xs text-slate-500">กำหนดช่วงเวลาแข่งขันและเปิด-ปิดการรับผล</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">วันเริ่มแข่ง</label>
+            <input type="date" id="sportsCfgStart" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">วันสุดท้าย</label>
+            <input type="date" id="sportsCfgEnd" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 outline-none">
+          </div>
+          <div class="flex items-end">
+            <button onclick="handleSaveSportsConfig()" class="w-full min-h-[46px] px-4 btn-primary text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i> บันทึกรูปแบบ
+            </button>
+          </div>
+        </div>
+        <button onclick="handleToggleSportsOpen()" id="sportsCfgToggleBtn" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+          สลับเปิด-ปิดการรับผล
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== TAB 4: PROJECT SUMMARY (COMMITTEE & ADMIN ONLY) ==================== -->
     <section id="tab-admin" class="hidden fade-in space-y-5">
       <div class="flex items-center justify-between flex-wrap gap-3">
@@ -843,7 +1067,12 @@
       lineDisplayName: '',
       linePictureUrl: '',
       lineStatus: '',
-      loggedInViaLine: false
+      loggedInViaLine: false,
+      sportsToken: localStorage.getItem('nonsila_sports_token') || '',
+      sportsOnly: false,
+      sports: null,
+      sportPhotoBase64: '',
+      sportPhotoMime: ''
     };
 
     let progressChartInstance = null;
@@ -952,6 +1181,12 @@
                   loadDashboardData();
                   return;
                 } else {
+                  // Pending or Rejected -> ตรวจสอบสิทธิ์กีฬาสีก่อนแสดงหน้ารออนุมัติ
+                  const sid = await callApi('getSportsIdentity', { lineUid: appState.lineUid });
+                  if (sid && sid.ok && sid.found) {
+                    enterSportsOnly(sid);
+                    return;
+                  }
                   // Pending or Rejected -> load logo then show pending screen
                   const pub = await callApi('getPublicBootstrap');
                   hideLoading();
@@ -963,6 +1198,13 @@
                   showLinePendingView(lineRes.error || 'บัญชีของคุณอยู่ระหว่างรอแอดมินอนุมัติสิทธิ์');
                   return;
                 }
+              } else if (appState.lineUid) {
+                // ไม่ใช่สมาชิกโครงการ -> เป็นสมาชิกกีฬาสีหรือไม่?
+                const sid = await callApi('getSportsIdentity', { lineUid: appState.lineUid });
+                if (sid && sid.ok && sid.found) {
+                  enterSportsOnly(sid);
+                  return;
+                }
               }
             }
           } else if (liff.isInClient()) {
@@ -972,6 +1214,25 @@
         } catch (e) {
           console.warn('LIFF init warning:', e);
         }
+      }
+
+      // คืนค่าเซสชันกีฬา-only (บุคลากรนอกโครงการที่เปิดแอปซ้ำบนเบราว์เซอร์ทั่วไป)
+      if (appState.sportsToken && !appState.token) {
+        try {
+          const sres = await callApi('getSportsDashboard', {}, appState.sportsToken);
+          if (sres && sres.ok && sres.joined) {
+            enterSportsOnly({
+              token: appState.sportsToken,
+              staffId: sres.me.staffId,
+              fullName: sres.me.fullName,
+              department: sres.me.department,
+              team: sres.me.team
+            }, sres);
+            return;
+          }
+          localStorage.removeItem('nonsila_sports_token');
+          appState.sportsToken = '';
+        } catch (e) { /* fallback ไปหน้า login */ }
       }
 
       if (appState.token) {
@@ -1008,9 +1269,25 @@
         opt.value = d; opt.textContent = d;
         deptSelect.appendChild(opt);
       });
+      // เลือกกลุ่มงานสำหรับกีฬาสี (ทั้งหน้า Quick Join และการ์ดเข้าร่วมในแท็บ)
+      ['sportsQuickDept', 'sportsJoinDept'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = '<option value="">-- เลือกกลุ่มงาน --</option>';
+        appState.departments.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d; opt.textContent = d;
+          sel.appendChild(opt);
+        });
+      });
     }
 
     function loadDashboardData() {
+      if (appState.sportsOnly) {
+        enterMainApp();
+        loadSportsData();
+        return;
+      }
       showLoading('กำลังโหลดข้อมูล...');
       google.script.run
         .withSuccessHandler(res => {
@@ -1053,7 +1330,7 @@
       document.getElementById('authView').classList.remove('hidden');
       document.getElementById('headerUserBadge').classList.add('hidden');
       document.getElementById('bottomNav').classList.add('hidden');
-      ['home', 'track', 'hlo', 'admin', 'manage'].forEach(t => {
+      ['home', 'track', 'hlo', 'sports', 'admin', 'manage'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
       });
       if (window.lucide) lucide.createIcons();
@@ -1184,7 +1461,11 @@
 
     function logoutUser() {
       localStorage.removeItem('nonsila_auth_token');
+      localStorage.removeItem('nonsila_sports_token');
       appState.token = '';
+      appState.sportsToken = '';
+      appState.sportsOnly = false;
+      appState.sports = null;
       appState.currentUser = null;
       appState.currentTab = '';
       if (countdownInterval) clearInterval(countdownInterval);
@@ -1220,36 +1501,45 @@
 
     /**
      * สร้างแถบเมนูตามสิทธิ์ (RBAC Navigation)
-     * - Member: ภาพรวม / ส่งผล / HLO (3 ปุ่มเท่านั้น)
-     * - Committee: ภาพรวม / ส่งผล / HLO / โครงการ (4 ปุ่ม)
-     * - Admin: จัดการระบบ / ภาพรวมโครงการ (2 ปุ่มเฉพาะงานแอดมิน)
+     * - Member: ภาพรวม / ส่งผล / HLO / กีฬาสี (๔ ปุ่ม)
+     * - Committee: ภาพรวม / ส่งผล / HLO / กีฬาสี / โครงการ (๕ ปุ่ม)
+     * - Admin: จัดการระบบ / ภาพรวมโครงการ / กีฬาสี (๓ ปุ่ม)
+     * - Sports (บุคลากรนอกโครงการ): กีฬาสีอย่างเดียว
      */
     function buildRoleNavigation(role) {
       const grid = document.getElementById('bottomNavGrid');
       const pendingCount = (appState.managedMembers || []).filter(m => m.status === 'Pending').length;
       let items = [];
 
-      if (role === 'Admin') {
+      if (role === 'Sports') {
+        items = [
+          { tab: 'sports', icon: 'footprints', label: 'กีฬาสีปีใหม่' }
+        ];
+        grid.className = 'max-w-xs mx-auto grid grid-cols-1 px-2 pt-1.5 gap-1';
+      } else if (role === 'Admin') {
         items = [
           { tab: 'manage', icon: 'shield-check', label: 'จัดการระบบ' + (pendingCount > 0 ? ` (${pendingCount})` : '') },
-          { tab: 'admin', icon: 'bar-chart-3', label: 'ภาพรวมโครงการ' }
+          { tab: 'admin', icon: 'bar-chart-3', label: 'ภาพรวมโครงการ' },
+          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
         ];
-        grid.className = 'max-w-md mx-auto grid grid-cols-2 px-2 pt-1.5 gap-2';
+        grid.className = 'max-w-md mx-auto grid grid-cols-3 px-2 pt-1.5 gap-2';
       } else if (role === 'Committee') {
         items = [
           { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
           { tab: 'track', icon: 'activity', label: 'ส่งผล' },
           { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
+          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' },
           { tab: 'admin', icon: 'bar-chart-3', label: 'โครงการ' }
         ];
-        grid.className = 'max-w-lg mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1';
+        grid.className = 'max-w-2xl mx-auto grid grid-cols-5 px-2 pt-1.5 gap-1';
       } else {
         items = [
           { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
           { tab: 'track', icon: 'activity', label: 'ส่งผล' },
-          { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' }
+          { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
+          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
         ];
-        grid.className = 'max-w-md mx-auto grid grid-cols-3 px-2 pt-1.5 gap-1';
+        grid.className = 'max-w-md mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1';
       }
 
       grid.innerHTML = items.map(it => `
@@ -1270,7 +1560,9 @@
       document.getElementById('bottomNav').classList.remove('hidden');
 
       document.getElementById('headerUserName').textContent = user.fullName;
-      document.getElementById('headerUserRole').textContent = user.role;
+      document.getElementById('headerUserRole').textContent = user.role === 'Sports' ? 'กีฬาสี' : user.role;
+      const pwdBtn = document.querySelector('#headerUserBadge button[title="เปลี่ยนรหัสผ่าน"]');
+      if (pwdBtn) pwdBtn.style.display = user.role === 'Sports' ? 'none' : '';
 
       const allowedTabs = buildRoleNavigation(user.role);
       const defaultTab = (appState.currentTab && allowedTabs.includes(appState.currentTab))
@@ -1282,12 +1574,13 @@
 
     function switchTab(tab) {
       const role = appState.currentUser ? appState.currentUser.role : 'Member';
-      if (role === 'Member' && !['home', 'track', 'hlo'].includes(tab)) tab = 'home';
+      if (role === 'Sports') tab = 'sports';
+      if (role === 'Member' && !['home', 'track', 'hlo', 'sports'].includes(tab)) tab = 'home';
       if (role === 'Committee' && tab === 'manage') tab = 'admin';
 
       appState.currentTab = tab;
 
-      ['home', 'track', 'hlo', 'admin', 'manage'].forEach(t => {
+      ['home', 'track', 'hlo', 'sports', 'admin', 'manage'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (t === tab) el.classList.remove('hidden');
         else el.classList.add('hidden');
@@ -1306,6 +1599,7 @@
       if (tab === 'home') renderMyHome();
       if (tab === 'track') renderMyTrackingHistory();
       if (tab === 'hlo') renderHLOStatusAndForm();
+      if (tab === 'sports') renderSportsTab();
       if (tab === 'admin') renderAdminDashboard();
       if (tab === 'manage') renderAdminControlCenter();
       if (window.lucide) lucide.createIcons();
@@ -1894,6 +2188,432 @@
           showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
         })
         .adminUpdateMemberAccess(appState.token, { targetNoId, targetUsername, role, status });
+    }
+
+    // ==================== กีฬาสีปีใหม่ (SPORTS DAY) ====================
+    const SPORT_TEAM_UI = {
+      Yellow: { label: 'ทีมสีเหลือง', heart: '💛', grad: 'from-amber-400 via-orange-400 to-amber-500' },
+      Red:    { label: 'ทีมสีแดง',   heart: '❤️', grad: 'from-rose-500 via-red-500 to-rose-600' },
+      Green:  { label: 'ทีมสีเขียว',  heart: '💚', grad: 'from-emerald-500 via-green-500 to-teal-600' },
+      Blue:   { label: 'ทีมสีน้ำเงิน', heart: '💙', grad: 'from-blue-500 via-indigo-500 to-blue-700' }
+    };
+
+    function fmtNum(n) { return (n || 0).toLocaleString('th-TH'); }
+
+    function fmtDateBE(d) {
+      if (!d) return '-';
+      const parts = String(d).split('-');
+      if (parts.length !== 3) return d;
+      const M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return parseInt(parts[2], 10) + ' ' + M[parseInt(parts[1], 10) - 1] + ' ' + (parseInt(parts[0], 10) + 543);
+    }
+
+    function sportsTokenForApi() {
+      return appState.token || appState.sportsToken;
+    }
+
+    function enterSportsOnly(sid, prefetched) {
+      appState.sportsOnly = true;
+      appState.loggedInViaLine = true;
+      appState.sportsToken = sid.token;
+      localStorage.setItem('nonsila_sports_token', sid.token);
+      appState.currentUser = {
+        noId: sid.staffId || 'SP',
+        fullName: sid.fullName,
+        department: sid.department,
+        role: 'Sports',
+        status: 'Approved'
+      };
+      hideLoading();
+      enterMainApp();
+      switchTab('sports');
+      loadSportsData(prefetched);
+      if (!appState.departments.length) {
+        callApi('getPublicBootstrap').then(pub => {
+          if (pub && pub.ok) {
+            appState.departments = pub.departments || [];
+            applyHospitalLogo(pub.logoDataUri);
+            populateDepartments();
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function loadSportsData(prefetched) {
+      if (prefetched) {
+        appState.sports = prefetched;
+        if (appState.currentTab === 'sports') renderSportsTab();
+        return;
+      }
+      showLoading('กำลังโหลดข้อมูลกีฬาสี...');
+      callApi('getSportsDashboard', {}, sportsTokenForApi())
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'โหลดข้อมูลกีฬาสีไม่สำเร็จ', 'error');
+            return;
+          }
+          appState.sports = res;
+          renderSportsTab();
+        })
+        .catch(err => {
+          hideLoading();
+          showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        });
+    }
+
+    function renderSportsTab() {
+      const s = appState.sports;
+      if (!s) { loadSportsData(); return; }
+      const role = appState.currentUser ? appState.currentUser.role : 'Member';
+      const cfg = s.config || {};
+
+      // Banner ช่วงเวลาแข่งขัน
+      document.getElementById('sportsBannerSub').textContent =
+        'ช่วงเวลาแข่งขัน: ' + fmtDateBE(cfg.startDate) + ' – ' + fmtDateBE(cfg.endDate) +
+        (cfg.open ? '' : (cfg.manuallyOpen ? ' • นอกช่วงเวลาแข่งขัน' : ' • ผู้ดูแลปิดกิจกรรมชั่วคราว'));
+      if (cfg.inPeriod && cfg.endDate) {
+        const endMs = new Date(cfg.endDate + 'T23:59:59+07:00').getTime();
+        const days = Math.max(0, Math.ceil((endMs - Date.now()) / 86400000));
+        document.getElementById('sportsDaysLeft').textContent = days + ' วัน';
+      } else {
+        document.getElementById('sportsDaysLeft').textContent = cfg.open ? 'เปิดอยู่' : 'ปิด';
+      }
+
+      // การ์ดเข้าร่วม (ยังไม่เป็นสมาชิก)
+      const joinCard = document.getElementById('sportsJoinCard');
+      if (!s.joined && role !== 'Sports') {
+        joinCard.classList.remove('hidden');
+        const nameEl = document.getElementById('sportsJoinName');
+        if (!nameEl.value && appState.currentUser && appState.currentUser.fullName && role !== 'Sports') {
+          nameEl.value = appState.currentUser.fullName;
+        }
+      } else {
+        joinCard.classList.add('hidden');
+      }
+
+      // อันดับ ๔ สี
+      const medals = ['🥇', '🥈', '🥉', ''];
+      document.getElementById('sportsTeamCards').innerHTML = (s.teams || []).map(t => {
+        const ui = SPORT_TEAM_UI[t.team] || SPORT_TEAM_UI.Blue;
+        const isMine = s.joined && s.me && s.me.team === t.team;
+        const isLead = t.rank === 1 && (t.avgPerfect > 0 || t.totalSteps > 0);
+        return `
+          <div class="rounded-3xl p-5 text-white shadow-lg relative overflow-hidden bg-gradient-to-br ${ui.grad} ${isMine ? 'ring-4 ring-slate-900/25' : ''}">
+            <div class="absolute -right-8 -bottom-10 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-base truncate">${ui.heart} ${ui.label}${isMine ? ' (ทีมของคุณ)' : ''}</span>
+                ${isLead
+                  ? '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/25 backdrop-blur-sm whitespace-nowrap">🎉 กำลังนำอยู่</span>'
+                  : `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/20 whitespace-nowrap">#${t.rank} ${medals[t.rank - 1] || ''}</span>`}
+              </div>
+              <p class="text-3xl md:text-4xl font-bold mt-2.5 tracking-tight">${fmtNum(t.totalSteps)} <span class="text-sm font-semibold">ก้าว</span></p>
+              <div class="mt-3 pt-3 border-t border-white/25 grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-white/95">
+                <span>👥 ส่งผลแล้ว: <b>${t.submitterCount} / ${t.memberCount}</b> คน</span>
+                <span>📊 เฉลี่ย: <b>${fmtNum(t.avgSteps)}</b> ก้าว/คน</span>
+                <span class="sm:col-span-2 mt-0.5">🏅 วันสมบูรณ์เฉลี่ย <b>${t.avgPerfect}</b> วัน/คน (เกณฑ์ตัดสินทีมชนะ)</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // การ์ดของฉัน
+      const myCard = document.getElementById('sportsMyCard');
+      if (!s.joined) {
+        myCard.classList.add('hidden');
+      } else {
+        myCard.classList.remove('hidden');
+        const ui = SPORT_TEAM_UI[s.me.team] || SPORT_TEAM_UI.Blue;
+        const badge = document.getElementById('sportsMyTeamBadge');
+        badge.textContent = ui.heart + ' ' + ui.label + ' • อันดับ #' + s.myTeamRank;
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-full text-white bg-gradient-to-r ' + ui.grad;
+        document.getElementById('sportsMySubText').textContent =
+          s.me.fullName + ' • ' + s.me.department + ' (' + s.me.staffId + ')';
+        document.getElementById('sportMyTotalSteps').textContent = fmtNum(s.me.totalSteps);
+        document.getElementById('sportMyPerfectDays').textContent = s.me.perfectDays;
+        document.getElementById('sportMySubmits').textContent = s.me.submitDays;
+
+        // สถานะการส่งวันนี้
+        const banner = document.getElementById('sportTodayBanner');
+        const form = document.getElementById('sportsStepsForm');
+        if (!cfg.open) {
+          form.classList.add('hidden');
+          banner.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600';
+          banner.textContent = '⏸ กิจกรรมปิดรับผลแล้ว (นอกช่วงเวลาหรือผู้ดูแลปิด) — สถิติเก่าของคุณยังแสดงครบถ้วน';
+          banner.classList.remove('hidden');
+        } else {
+          form.classList.remove('hidden');
+          if (s.todayLog) {
+            banner.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between gap-2 flex-wrap';
+            banner.innerHTML = `<span>✓ วันนี้คุณส่งแล้ว ${fmtNum(s.todayLog.stepsInput)} ก้าว (นับ ${fmtNum(s.todayLog.cappedSteps)}) ${s.todayLog.cappedSteps >= (cfg.targetSteps || 7000) ? '⭐ วันสมบูรณ์!' : ''}</span>
+              ${s.todayLog.proofPhotoUrl ? `<a href="${s.todayLog.proofPhotoUrl}" target="_blank" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-semibold">ดูหลักฐาน</a>` : ''}`;
+            banner.classList.remove('hidden');
+            document.getElementById('sportStepsInput').placeholder = 'ส่งใหม่เพื่อแก้ไขตัวเลขวันนี้ (' + s.todayLog.stepsInput + ')';
+          } else {
+            banner.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium bg-amber-50 border border-amber-200 text-amber-800';
+            banner.textContent = '👟 วันนี้ยังไม่ส่งก้าว — แตะปุ่มด้านล่างเพื่อถ่ายภาพจำนวนก้าวจากมือถือของคุณ';
+            banner.classList.remove('hidden');
+          }
+        }
+
+        // ประวัติการส่ง
+        const logsWrap = document.getElementById('sportMyLogsWrap');
+        const logsList = document.getElementById('sportMyLogsList');
+        if ((s.myRecentLogs || []).length > 0) {
+          logsWrap.classList.remove('hidden');
+          logsList.innerHTML = s.myRecentLogs.map(l => `
+            <span class="px-2.5 py-1 rounded-lg ${l.cappedSteps >= (cfg.targetSteps || 7000) ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-white border border-slate-200 text-slate-600'} text-[11px] font-medium shadow-sm">
+              ${l.cappedSteps >= (cfg.targetSteps || 7000) ? '⭐' : '✓'} ${fmtDateBE(l.logDate)} • ${fmtNum(l.stepsInput)}
+            </span>`).join('');
+        } else {
+          logsWrap.classList.add('hidden');
+        }
+      }
+
+      // การ์ดสุ่มตรวจ (Committee / Admin)
+      const auditCard = document.getElementById('sportsAuditCard');
+      if (s.recentLogs) {
+        auditCard.classList.remove('hidden');
+      } else {
+        auditCard.classList.add('hidden');
+      }
+
+      // การ์ดตั้งค่า (Admin)
+      const cfgCard = document.getElementById('sportsAdminCfgCard');
+      if (role === 'Admin') {
+        cfgCard.classList.remove('hidden');
+        if (cfg.startDate) document.getElementById('sportsCfgStart').value = cfg.startDate;
+        if (cfg.endDate) document.getElementById('sportsCfgEnd').value = cfg.endDate;
+        const tBtn = document.getElementById('sportsCfgToggleBtn');
+        if (cfg.manuallyOpen) {
+          tBtn.textContent = '🔒 ปิดการรับผลชั่วคราว';
+          tBtn.className = 'mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+        } else {
+          tBtn.textContent = '🔓 เปิดการรับผลอีกครั้ง';
+          tBtn.className = 'mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition';
+        }
+      } else {
+        cfgCard.classList.add('hidden');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // --- เข้าร่วมทีมจากในแท็บ (สมาชิกโครงการอยู่แล้ว) ---
+    function handleSportsJoin(e) {
+      e.preventDefault();
+      const payload = {
+        fullName: document.getElementById('sportsJoinName').value.trim(),
+        department: document.getElementById('sportsJoinDept').value
+      };
+      showLoading('กำลังจับฉลากเข้าทีม...');
+      callApi('sportsJoin', payload, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'เข้าร่วมไม่สำเร็จ', 'error'); return; }
+          showToast(res.already ? 'คุณเป็นสมาชิกกีฬาสีอยู่แล้ว (' + (SPORT_TEAM_UI[res.team] || {}).label + ')' : (res.message || 'เข้าร่วมสำเร็จ!'));
+          appState.sports = null;
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    // --- Quick Join จากหน้า Login (บุคลากรนอกโครงการ ผ่าน LIFF) ---
+    function openSportsQuickJoin() {
+      document.getElementById('authModeTabs').classList.add('hidden');
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('registerBox').classList.add('hidden');
+      document.getElementById('linePendingBox').classList.add('hidden');
+      document.getElementById('sportsJoinTeaser').classList.add('hidden');
+      const nameEl = document.getElementById('sportsQuickName');
+      if (!nameEl.value && appState.lineDisplayName) nameEl.value = appState.lineDisplayName;
+      document.getElementById('sportsQuickJoinBox').classList.remove('hidden');
+      if (!appState.departments.length) {
+        callApi('getPublicBootstrap').then(pub => {
+          if (pub && pub.ok) {
+            appState.departments = pub.departments || [];
+            applyHospitalLogo(pub.logoDataUri);
+            populateDepartments();
+          }
+        }).catch(() => {});
+      }
+      if (window.lucide) lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToAuthModes() {
+      document.getElementById('sportsQuickJoinBox').classList.add('hidden');
+      if (appState.lineStatus === 'Pending') {
+        showLinePendingView();
+      } else {
+        document.getElementById('authModeTabs').classList.remove('hidden');
+        setAuthMode('login');
+        document.getElementById('sportsJoinTeaser').classList.remove('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleSportsQuickJoin() {
+      const fullName = document.getElementById('sportsQuickName').value.trim();
+      const department = document.getElementById('sportsQuickDept').value;
+      if (!fullName || !department) {
+        showToast('กรุณากรอกชื่อ-นามสกุล และเลือกกลุ่มงานให้ครบถ้วน', 'error');
+        return;
+      }
+      if (!appState.lineUid) {
+        showToast('กรุณาเปิดระบบผ่าน LINE (LIFF) เพื่อร่วมกิจกรรมนี้ครับ', 'error');
+        return;
+      }
+      showLoading('กำลังจับฉลากเข้าทีม...');
+      callApi('sportsJoin', { fullName, department, lineUid: appState.lineUid })
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'เข้าร่วมไม่สำเร็จ', 'error'); return; }
+          if (!res.token) { showToast('บัญชีนี้ผูกกับระบบโครงการแล้ว กรุณาเข้าสู่ระบบปกติ', 'error'); return; }
+          showToast(res.already ? 'คุณเป็นสมาชิกกีฬาสีอยู่แล้ว ยินดีต้อนรับกลับ!' : (res.message || 'เข้าร่วมสำเร็จ!'));
+          enterSportsOnly(res);
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    // --- ส่งก้าวรายวัน ---
+    function previewStepPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        appState.sportPhotoBase64 = '';
+        document.getElementById('sportPhotoPreviewWrap').classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          appState.sportPhotoBase64 = dataUrl;
+          appState.sportPhotoMime = 'image/jpeg';
+          document.getElementById('sportPhotoPreview').src = dataUrl;
+          document.getElementById('sportPhotoPreviewWrap').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleStepsSubmit(e) {
+      e.preventDefault();
+      if (!appState.sportPhotoBase64) {
+        showToast('กรุณาแนบภาพถ่ายหลักฐานจำนวนก้าวทุกครั้งครับ', 'error');
+        return;
+      }
+      const payload = {
+        steps: document.getElementById('sportStepsInput').value,
+        photoBase64: appState.sportPhotoBase64,
+        photoMime: appState.sportPhotoMime
+      };
+      showLoading('กำลังส่งจำนวนก้าวของคุณ...');
+      callApi('submitSportsSteps', payload, sportsTokenForApi())
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'ส่งไม่สำเร็จ', 'error'); return; }
+          appState.sportPhotoBase64 = '';
+          document.getElementById('sportPhotoInput').value = '';
+          document.getElementById('sportPhotoPreviewWrap').classList.add('hidden');
+          document.getElementById('sportStepsInput').value = '';
+          if (res.mode === 'updated') {
+            showToast(`อัปเดตก้าววันนี้แล้ว (นับ ${fmtNum(res.counted)} ก้าว)`);
+          } else {
+            showToast(res.isPerfect ? '⭐ ยอดเยี่ยม! วันนี้เป็นวันสมบูรณ์ของทีม (+7,000 ก้าว)' : `บันทึกวันนี้แล้ว (นับ ${fmtNum(res.counted)} ก้าว)`);
+          }
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    // --- สุ่มตรวจหลักฐาน (Committee / Admin) ---
+    function renderSportsAudit() {
+      const s = appState.sports;
+      if (!s || !s.recentLogs) { showToast('ไม่มีข้อมูลสำหรับสุ่มตรวจ', 'error'); return; }
+      const now = new Date();
+      const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      let todays = s.recentLogs.filter(l => l.logDate === todayStr);
+      const listEl = document.getElementById('sportsAuditList');
+      if (todays.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีรายการส่งผลในวันนี้</p>';
+        return;
+      }
+      todays = todays.sort(() => Math.random() - 0.5).slice(0, 5);
+      listEl.innerHTML = todays.map(l => {
+        const ui = SPORT_TEAM_UI[l.team] || SPORT_TEAM_UI.Blue;
+        const statusBadge = l.verifyStatus === 'ตรวจสอบแล้ว'
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold">✓ ตรวจสอบแล้ว</span>'
+          : l.verifyStatus === 'น่าสงสัย'
+          ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold">⚠ น่าสงสัย</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">รอยืนยัน</span>';
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-slate-800 truncate">${l.fullName} <span class="text-[11px] font-medium text-slate-500">• ${l.department}</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${ui.heart} ${ui.label} • <b class="text-slate-700">${fmtNum(l.stepsInput)}</b> ก้าว (นับ ${fmtNum(l.cappedSteps)}) • ส่ง ${l.submitTime}</p>
+              <div class="mt-1.5">${statusBadge}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${l.proofPhotoUrl ? `<a href="${l.proofPhotoUrl}" target="_blank" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-blue-700 text-xs font-semibold hover:bg-blue-50 transition flex items-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> หลักฐาน</a>` : '<span class="text-[11px] text-rose-500 font-semibold">ไม่มีหลักฐาน!</span>'}
+              <button onclick="handleVerifySportsLog('${l.logId}', 'ตรวจสอบแล้ว')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">✓ ผ่าน</button>
+              <button onclick="handleVerifySportsLog('${l.logId}', 'น่าสงสัย')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">⚠ สงสัย</button>
+            </div>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleVerifySportsLog(logId, status) {
+      showLoading('กำลังบันทึกผลการตรวจ...');
+      callApi('sportsVerifyLog', { logId, status }, sportsTokenForApi())
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error'); return; }
+          showToast('บันทึกสถานะ "' + status + '" ให้ ' + logId + ' แล้ว');
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    // --- ตั้งค่ากิจกรรม (Admin) ---
+    function handleSaveSportsConfig() {
+      const payload = {
+        startDate: document.getElementById('sportsCfgStart').value,
+        endDate: document.getElementById('sportsCfgEnd').value
+      };
+      showLoading('กำลังบันทึกช่วงเวลาแข่งขัน...');
+      callApi('adminSetSportsConfig', payload, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error'); return; }
+          showToast('ตั้งค่าช่วงเวลาแข่งขันเรียบร้อย');
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    function handleToggleSportsOpen() {
+      const s = appState.sports;
+      const nextOpen = !(s && s.config && s.config.manuallyOpen);
+      showLoading('กำลังอัปเดตสถานะกิจกรรม...');
+      callApi('adminSetSportsConfig', { isOpen: nextOpen }, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'อัปเดตไม่สำเร็จ', 'error'); return; }
+          showToast(nextOpen ? 'เปิดรับผลกีฬาสีแล้ว' : 'ปิดรับผลกีฬาสีชั่วคราว');
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
     }
   </script>
 </body>
