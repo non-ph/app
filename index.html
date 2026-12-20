@@ -1131,7 +1131,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.15';
+    const APP_BUILD = '2026-12-20.16';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1696,21 +1696,14 @@
           ? 'max-w-2xl mx-auto grid grid-cols-5 px-2 pt-1.5 gap-1'
           : 'max-w-2xl mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1';
       } else {
-        // สมาชิกทั่วไป: ช่วงกีฬาสีซ่อนส่งผล/HLO (ควบคุมด้วย SHOW_PROJECT_TABS)
-        items = SHOW_PROJECT_TABS
-          ? [
-              { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
-              { tab: 'track', icon: 'activity', label: 'ส่งผล' },
-              { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
-              { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
-            ]
-          : [
-              { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
-              { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
-            ];
-        grid.className = SHOW_PROJECT_TABS
-          ? 'max-w-md mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1'
-          : 'max-w-sm mx-auto grid grid-cols-2 px-6 pt-1.5 gap-3';
+        // สมาชิกทั่วไป: ต้องเห็น ส่งผล + HLO เสมอ (จุดกรอกน้ำหนัก/รอบเอว/ประเมิน ๕ มิติ)
+        items = [
+          { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
+          { tab: 'track', icon: 'activity', label: 'ส่งผล' },
+          { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
+          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
+        ];
+        grid.className = 'max-w-md mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1';
       }
 
       grid.innerHTML = items.map(it => `
