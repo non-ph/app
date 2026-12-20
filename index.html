@@ -352,6 +352,53 @@
         </div>
       </div>
 
+      <!-- ปิงปอง 7 สี — วิเคราะห์ความเสี่ยงสุขภาพจากความดัน + น้ำตาล (แนวคิด รพ.สต.บ้านแดง / วค.สิรินธร ขอนแก่น) -->
+      <div id="pingPongCard" class="modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="disc-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">🏓 ปิงปอง 7 สี สุขภาพคุณ</h3>
+            <p class="text-xs text-slate-500">ประเมินความเสี่ยงเบาหวาน–ความดัน จากความดันโลหิตและระดับน้ำตาลในเลือด</p>
+          </div>
+        </div>
+        <div id="ppResultBox" class="mt-4"></div>
+        <form id="pingPongForm" onsubmit="handlePingPongSubmit(event)" class="mt-4 space-y-3.5 bg-slate-50 border border-slate-100 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-slate-600">ค่าตรวจล่าสุดของคุณ <span class="font-normal text-slate-400">(กรอกความดัน หรือน้ำตาล อย่างน้อย ๑ ช่อง)</span></p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">ความดันตัวบน (mmHg)</label>
+              <input type="number" id="ppSys" min="60" max="300" inputmode="numeric" placeholder="เช่น 128" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition text-base">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">ความดันตัวล่าง (mmHg)</label>
+              <input type="number" id="ppDia" min="30" max="200" inputmode="numeric" placeholder="เช่น 82" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition text-base">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">น้ำตาลในเลือด FBS (mg/dl)</label>
+              <input type="number" id="ppFbs" min="20" max="800" inputmode="numeric" placeholder="เช่น 96 (ถ้ามี)" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition text-base">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">HbA1c (%)</label>
+              <input type="number" id="ppA1c" min="3" max="25" step="0.1" inputmode="decimal" placeholder="เช่น 6.2 (ถ้ามี)" class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition text-base">
+            </div>
+          </div>
+          <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="ppDmChk" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+            <span>กำลังรักษา <b>โรคเบาหวาน</b> อยู่ (เคยได้รับการวินิจฉัยจากแพทย์)</span>
+          </label>
+          <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" id="ppCompChk" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+            <span>มีภาวะแทรกซ้อนเรื้อรัง เช่น ฟอกไต, อัมพฤกษ์/อัมพาต, เบาหวานขึ้นตา, แผลเบาหวาน, โรคหัวใจ</span>
+          </label>
+          <button type="submit" class="w-full min-h-[46px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-md transition">
+            ประเมินสีปิงปองของฉัน
+          </button>
+        </form>
+        <div id="ppSummaryBox" class="hidden mt-5 border-t border-slate-100 pt-4"></div>
+      </div>
+
       <!-- Exercise Check-in Card (NEW: กรอกรหัสสุ่ม 6 หลัก สะสมแต้มออกกำลังกาย) -->
       <div class="modern-card rounded-3xl p-5 md:p-6 border-blue-200/80 bg-gradient-to-br from-white via-blue-50/30 to-sky-50/50">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1086,7 +1133,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.3';
+    const APP_BUILD = '2026-12-20.4';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1829,6 +1876,153 @@
       document.getElementById('kpiWeeksBar').style.width = Math.min(100, Math.round((uniqueWeeks / 12) * 100)) + '%';
 
       renderProgressChart(user, myLogs);
+      loadPingPongCard();
+    }
+
+    // ==================== ปิงปอง 7 สี (ประเมินความเสี่ยง เบาหวาน-ความดัน) ====================
+    const PP_UI = {
+      normal: {
+        label: 'ปกติ', ball: 'bg-white border-4 border-slate-300', chip: 'bg-slate-100 text-slate-700 border border-slate-300',
+        advice: ['ปฏิบัติ 3อ 2ส: อาหารถูกหลัก อารมณ์ดี ออกกำลังกาย งดสูบ งดสุรา', 'ออกกำลังกายสม่ำเสมอ อย่างน้อย 150 นาที/สัปดาห์', 'ตรวจความดันโลหิตและน้ำตาลในเลือดทุก 1 ปี']
+      },
+      risk: {
+        label: 'เสี่ยง', ball: 'bg-lime-300 border-2 border-lime-400', chip: 'bg-lime-100 text-lime-800 border border-lime-300',
+        advice: ['ปฏิบัติ 3อ 2ส อย่างจริงจังเพื่อป้องกันไม่ให้กลายเป็นเบาหวาน/ความดัน', 'ตรวจวัดความดันโลหิตทุกปี', 'พบแพทย์/อสม. เพื่อคัดกรองทุก 2-3 เดือน', 'ผู้ป่วยเบาหวาน: ควบคุมอาหาร และตรวจน้ำตาล+น้ำหนักทุก 2-3 เดือน']
+      },
+      good: {
+        label: 'คุมได้ดี', ball: 'bg-green-600 border-2 border-green-700', chip: 'bg-green-100 text-green-800 border border-green-300',
+        advice: ['ปฏิบัติ 3อ 2ส ต่อเนื่อง', 'รับประทานยาสม่ำเสมอตามแพทย์สั่ง (ทุก 1-3 เดือน)', 'ลดหวาน มัน เค็ม คุมน้ำหนักตัว', 'ตรวจน้ำตาลสะสม (HbA1c) ตามนัด และเฝ้าระวังความดันสูง']
+      },
+      watch: {
+        label: 'เฝ้าระวัง', ball: 'bg-yellow-400 border-2 border-yellow-500', chip: 'bg-yellow-100 text-yellow-800 border border-yellow-300',
+        advice: ['ปฏิบัติ 3อ 2ส และรับประทานยาสม่ำเสมอตามแพทย์สั่ง', 'ลดการบริโภคหวาน มัน เค็ม', 'พบแพทย์ตามนัดทุก 2-3 เดือน', 'ตรวจหาภาวะแทรกซ้อนทางตา ไต ระบบประสาท หัวใจและหลอดเลือด อย่างน้อยปีละ 1 ครั้ง']
+      },
+      danger: {
+        label: 'อันตราย', ball: 'bg-orange-500 border-2 border-orange-600', chip: 'bg-orange-100 text-orange-800 border border-orange-300',
+        advice: ['ปฏิบัติ 3อ 2ส และรับประทานยาสม่ำเสมอตามแพทย์สั่ง', 'ควบคุมอาหารหวาน มัน เค็ม อย่างเคร่งครัด', 'ตรวจภาวะแทรกซ้อนทางตา ไต ระบบประสาท หัวใจและหลอดเลือด อย่างน้อยปีละ 1 ครั้ง', 'พบแพทย์ทุก 4 สัปดาห์เพื่อปรับการรักษา และรับการติดตามเยี่ยมบ้าน']
+      },
+      crisis: {
+        label: 'วิกฤต', ball: 'bg-red-600 border-2 border-red-700', chip: 'bg-red-100 text-red-800 border border-red-300',
+        advice: ['🚨 สัญญาณอันตราย: หน้าเบี้ยว พูดไม่ชัด เหนื่อยง่าย เจ็บแน่นหน้าอก ใจสั่น ขาบวม เหนื่อยมากเมื่อออกแรง — พบแพทย์ที่โรงพยาบาลเร็วที่สุด หรือโทร 1669', 'ปฏิบัติตามคำสั่งของแพทย์อย่างเคร่งครัด', 'รับการติดตามเยี่ยมบ้านโดยทีมสุขภาพ', 'ควรผู้ดูแลใกล้ชิด']
+      },
+      complication: {
+        label: 'โรคแทรกซ้อน', ball: 'bg-slate-900 border-2 border-slate-700', chip: 'bg-slate-200 text-slate-900 border border-slate-400',
+        advice: ['🚨 เมื่อมีสัญญาณฉุกเฉิน: เจ็บหน้าอกมาก ใจสั่น เหนื่อยมากเมื่อออกแรง ขาและเท้าบวม พูดไม่ชัด แขนขาอ่อนแรง หน้าเบี้ยว — นำส่งโรงพยาบาลเร็วที่สุด หรือโทร 1669', 'ปฏิบัติตามคำสั่งแพทย์อย่างเคร่งครัดหลังจำหน่าย', 'รับการติดตามเยี่ยมบ้าน และควรมีผู้ดูแล/ญาติใกล้ชิด']
+      }
+    };
+    const PP_ORDER = ['normal', 'risk', 'good', 'watch', 'danger', 'crisis', 'complication'];
+    let ppCardLoaded = false;
+
+    function ppFormatValues(a) {
+      const parts = [];
+      if (a.systolic != null || a.diastolic != null) parts.push('ความดัน ' + (a.systolic == null ? '-' : a.systolic) + '/' + (a.diastolic == null ? '-' : a.diastolic) + ' mmHg');
+      if (a.fbs != null) parts.push('FBS ' + a.fbs + ' mg/dl');
+      if (a.hba1c != null) parts.push('HbA1c ' + a.hba1c + '%');
+      if (a.dm) parts.push('ผู้ป่วยเบาหวาน');
+      if (a.complication) parts.push('มีภาวะแทรกซ้อน');
+      return parts.join(' • ');
+    }
+
+    function loadPingPongCard() {
+      if (!appState.token) return;
+      callApi('getMyPingPong', {}, appState.token)
+        .then(res => {
+          ppCardLoaded = true;
+          if (res && res.ok) renderPingPongResult(res.assessment);
+        })
+        .catch(() => {});
+      const role = appState.currentUser ? appState.currentUser.role : 'Member';
+      if (role === 'Admin' || role === 'Committee') loadPingPongSummary();
+    }
+
+    function renderPingPongResult(a) {
+      const box = document.getElementById('ppResultBox');
+      if (!a) {
+        box.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center"><p class="text-sm text-slate-500">ยังไม่มีประวัติการประเมิน — กรอกค่าความดัน/น้ำตาลด้านล่างแล้วกดประเมินได้เลย 🏓</p></div>';
+        return;
+      }
+      const ui = PP_UI[a.colorKey] || PP_UI.normal;
+      const reasons = (a.reasons || []).map(r => '<li class="flex items-start gap-1.5"><span class="text-slate-300 mt-0.5">•</span><span>' + escHtml(r) + '</span></li>').join('');
+      const advice = ui.advice.map(t => '<li class="flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500"></i><span>' + escHtml(t) + '</span></li>').join('');
+      box.innerHTML = `
+        <div class="rounded-2xl bg-slate-900 text-white p-4 md:p-5">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 md:w-20 md:h-20 rounded-full ${ui.ball} shadow-lg shrink-0"></div>
+            <div class="min-w-0">
+              <p class="text-[11px] uppercase tracking-wide text-slate-400">ผลประเมินปิงปองล่าสุด • ${escHtml(a.date)}</p>
+              <p class="text-2xl font-bold leading-tight">สี${escHtml(a.colorLabel)}</p>
+              <p class="text-[11px] text-slate-300 mt-1">${escHtml(ppFormatValues(a))}</p>
+            </div>
+          </div>
+          ${reasons ? '<ul class="mt-3 space-y-1 text-xs text-slate-200">' + reasons + '</ul>' : ''}
+        </div>
+        <div class="mt-3 rounded-2xl border border-slate-100 bg-white p-4">
+          <p class="text-xs font-bold text-slate-700 mb-2">ข้อควรปฏิบัติสำหรับสี "${escHtml(a.colorLabel)}"</p>
+          <ul class="space-y-1.5 text-xs text-slate-600">${advice}</ul>
+        </div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handlePingPongSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        systolic: document.getElementById('ppSys').value,
+        diastolic: document.getElementById('ppDia').value,
+        fbs: document.getElementById('ppFbs').value,
+        hba1c: document.getElementById('ppA1c').value,
+        dm: document.getElementById('ppDmChk').checked,
+        complication: document.getElementById('ppCompChk').checked
+      };
+      showLoading('กำลังประเมิน...');
+      callApi('savePingPongAssessment', payload, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'ประเมินไม่สำเร็จ', 'error'); return; }
+          renderPingPongResult(res.assessment);
+          const ui = PP_UI[res.assessment.colorKey] || PP_UI.normal;
+          showToast('ผลประเมิน: สี' + ui.label, res.assessment.colorKey === 'crisis' || res.assessment.colorKey === 'complication' ? 'error' : 'success');
+          const role = appState.currentUser ? appState.currentUser.role : 'Member';
+          if (role === 'Admin' || role === 'Committee') loadPingPongSummary();
+          document.getElementById('pingPongCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    function loadPingPongSummary() {
+      callApi('getPingPongSummary', {}, appState.token)
+        .then(res => {
+          const box = document.getElementById('ppSummaryBox');
+          if (!res || !res.ok) return;
+          const chips = PP_ORDER.map(k => {
+            const ui = PP_UI[k];
+            return `<div class="flex items-center gap-1.5 rounded-xl border border-slate-100 bg-slate-50 px-2.5 py-1.5">
+              <span class="w-3.5 h-3.5 rounded-full ${ui.ball} shrink-0"></span>
+              <span class="text-[11px] text-slate-600 font-medium">${ui.label}</span>
+              <span class="text-[11px] font-bold text-slate-900 ml-auto">${(res.counts && res.counts[k]) || 0}</span>
+            </div>`;
+          }).join('');
+          const riskRows = (res.highRisk || []).map(h => `
+            <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-rose-50 border border-rose-100">
+              <span class="w-3 h-3 rounded-full ${(PP_UI[h.colorKey] || PP_UI.crisis).ball} shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold text-slate-800 truncate">${escHtml(h.fullName)} <span class="font-normal text-slate-400">• ${escHtml(h.department)}</span></p>
+                <p class="text-[10px] text-slate-500 truncate">ความดัน ${escHtml(String(h.bp))} • น้ำตาล ${escHtml(String(h.fbs))} • ประเมิน ${escHtml(h.date)}</p>
+              </div>
+              <span class="text-[10px] font-bold text-rose-600 shrink-0">${escHtml(h.colorLabel)}</span>
+            </div>`).join('');
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-xs font-bold text-slate-700">📊 สรุปคนทั้งระบบ — ประเมินแล้ว ${res.total} คน</p>
+              <button onclick="loadPingPongSummary()" class="text-[11px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> รีเฟรช</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${chips}</div>
+            ${riskRows
+              ? '<p class="text-xs font-bold text-rose-600 mt-4 mb-2">🚨 ผู้เสี่ยงสูงที่ต้องดูแลต่อ (วิกฤต/โรคแทรกซ้อน)</p><div class="space-y-2">' + riskRows + '</div>'
+              : '<p class="text-[11px] text-emerald-600 mt-3">✓ ยังไม่พบผู้ประเมินในขั้นวิกฤต/โรคแทรกซ้อน</p>'}`;
+          if (window.lucide) lucide.createIcons();
+        })
+        .catch(() => {});
     }
 
     function renderProgressChart(user, myLogs) {
