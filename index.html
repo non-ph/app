@@ -398,7 +398,10 @@
           </div>
         </div>
         <div id="ppResultBox" class="mt-4"></div>
-        <form id="pingPongForm" onsubmit="handlePingPongSubmit(event)" class="mt-4 space-y-3.5 bg-slate-50 border border-slate-100 rounded-2xl p-4">
+        <button type="button" id="ppFormToggleBtn" onclick="togglePingPongForm()" class="mt-3 w-full min-h-[44px] rounded-xl border-2 border-dashed border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 hover:border-slate-400 hover:bg-slate-50 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> กรอกค่าตรวจเพื่อประเมิน
+        </button>
+        <form id="pingPongForm" class="hidden mt-4 space-y-3.5 bg-slate-50 border border-slate-100 rounded-2xl p-4" onsubmit="handlePingPongSubmit(event)">
           <p class="text-xs font-semibold text-slate-600">ค่าตรวจล่าสุดของคุณ <span class="font-normal text-slate-400">(กรอกความดัน หรือน้ำตาล อย่างน้อย ๑ ช่อง)</span></p>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -1129,7 +1132,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.6';
+    const APP_BUILD = '2026-12-20.7';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1204,6 +1207,7 @@
       aggregateSummary: null,
       topPerformers: null,
       managedMembers: null,
+      ppFocus: false,
       activeExerciseCode: '',
       activeExerciseExpiresAt: 0,
       currentTab: '',
@@ -1287,6 +1291,8 @@
       const urlParams = new URLSearchParams(window.location.search);
       const reqTab = urlParams.get('tab');
       if (reqTab) appState.currentTab = reqTab;
+      // ลิงก์ลึกจากเมนู LINE: ?pp=1 → เลื่อนไปการ์ดปิงปอง 7 สี และเปิดช่องกรอก
+      appState.ppFocus = urlParams.get('pp') === '1';
 
       if (window.liff && LIFF_ID && LIFF_ID !== 'REPLACE_WITH_LIFF_ID') {
         try {
@@ -1927,6 +1933,18 @@
       return parts.join(' • ');
     }
 
+    function togglePingPongForm(force) {
+      const f = document.getElementById('pingPongForm');
+      const b = document.getElementById('ppFormToggleBtn');
+      if (!f || !b) return;
+      const open = (force === true) ? true : (force === false ? false : f.classList.contains('hidden'));
+      f.classList.toggle('hidden', !open);
+      b.innerHTML = open
+        ? '<i data-lucide="chevron-up" class="w-4 h-4"></i> ปิดช่องกรอกค่า'
+        : '<i data-lucide="plus-circle" class="w-4 h-4"></i> กรอกค่าตรวจเพื่อประเมิน';
+      if (window.lucide) lucide.createIcons();
+    }
+
     function loadPingPongCard() {
       if (!appState.token) return;
       callApi('getMyPingPong', {}, appState.token)
@@ -1936,7 +1954,12 @@
         })
         .catch(() => {});
       const role = appState.currentUser ? appState.currentUser.role : 'Member';
-      if (role === 'Admin' || role === 'Committee') loadPingPongSummary();
+      if (role === 'Admin') loadPingPongSummary();
+      if (appState.ppFocus) {
+        appState.ppFocus = false;
+        togglePingPongForm(true);
+        setTimeout(() => document.getElementById('pingPongCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+      }
     }
 
     function renderPingPongResult(a) {
