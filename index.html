@@ -713,7 +713,7 @@
             <i data-lucide="users" class="w-6 h-6"></i>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">ร่วมทีมกีฬาสีปีใหม่</h3>
+            <h3 class="text-base font-bold text-slate-900">สมัครสมาชิกกีฬาสีปีใหม่</h3>
             <p class="text-xs text-slate-500">ระบบจับฉลากเข้า ๑ ใน ๔ สีอัตโนมัติ (ผสมทุกกลุ่มงาน) ลงชื่อครั้งเดียวใช้ได้ตลอด</p>
           </div>
         </div>
@@ -736,7 +736,7 @@
       </div>
 
       <!-- Team Standing Cards -->
-      <div>
+      <div id="sportsBoardSection">
         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
           <h3 class="text-sm md:text-base font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
@@ -1128,7 +1128,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.10';
+    const APP_BUILD = '2026-12-20.11';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -2647,16 +2647,19 @@
         document.getElementById('sportsDaysLeft').textContent = cfg.open ? 'เปิดอยู่' : 'ปิด';
       }
 
-      // การ์ดเข้าร่วม (ยังไม่เป็นสมาชิก)
+      // หน้าสมัครสมาชิก: ยังไม่เป็นสมาชิก → โชว์การ์ดสมัครอย่างเดียว (ทุกสิทธิ์ รวมถึง Sports)
       const joinCard = document.getElementById('sportsJoinCard');
-      if (!s.joined && role !== 'Sports') {
+      const boardSection = document.getElementById('sportsBoardSection');
+      if (!s.joined) {
         joinCard.classList.remove('hidden');
         const nameEl = document.getElementById('sportsJoinName');
-        if (!nameEl.value && appState.currentUser && appState.currentUser.fullName && role !== 'Sports') {
+        if (!nameEl.value && appState.currentUser && appState.currentUser.fullName) {
           nameEl.value = appState.currentUser.fullName;
         }
+        boardSection.classList.add('hidden');
       } else {
         joinCard.classList.add('hidden');
+        boardSection.classList.remove('hidden');
       }
 
       // อันดับ ๔ สี
