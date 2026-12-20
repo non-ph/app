@@ -937,41 +937,63 @@
     <!-- ==================== TAB 5: ADMIN CONTROL CENTER (CODE GENERATOR, POST-TEST SWITCH & APPROVAL) ==================== -->
     <section id="tab-manage" class="hidden fade-in space-y-5">
 
-      <!-- Card 0: Admin Quick Hub — ผูก LINE เข้าอัตโนมัติ + ทางลัดจัดการทั้งหมดบนมือถือ -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 modern-card rounded-3xl p-5">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <i data-lucide="fingerprint" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="text-sm font-bold text-slate-900">เข้าระบบแอดมินอัตโนมัติด้วย LINE</h3>
-              <p id="lineBindStatusText" class="text-xs text-slate-500 mt-0.5">กำลังตรวจสอบสถานะ...</p>
-            </div>
+      <!-- Card 0: Admin Function Menu — รวมทุกคำสั่งจัดการไว้ในที่เดียวสำหรับมือถือ -->
+      <div class="modern-card rounded-3xl p-5">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
           </div>
-          <button id="lineBindBtn" onclick="handleToggleMyLineBind()" class="hidden mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-            ผูกบัญชี LINE นี้กับบัญชีแอดมิน
+          <div>
+            <h3 class="text-base font-bold text-slate-900">⚡ เมนูฟังก์ชันแอดมิน</h3>
+            <p class="text-xs text-slate-500">แตะคำสั่งที่ต้องการใช้ได้ทันที ไม่ต้องเข้าหลายชั้น</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button onclick="adminGoto('sports','sportsAdminCfgCard')" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">⏯</span> เปิด-ปิดกีฬาสี
           </button>
-          <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">ผูกครั้งแรกครั้งเดียว — จากนี้เปิดแอปจาก LINE จะเข้าด้วยสิทธิ์ Admin ทันที ไม่ต้องพิมพ์ชื่อผู้ใช้/รหัสผ่านอีก (ใช้กับมือถือเครื่องที่ผูกเท่านั้น)</p>
+          <button onclick="adminGoto('sports','sportsRosterCard')" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">👥</span> สมาชิกกีฬาสี
+          </button>
+          <button onclick="adminGoto('sports','sportsAuditCard')" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">🎲</span> สุ่มตรวจก้าว
+          </button>
+          <button onclick="handleGenerateExerciseCode()" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">🏷</span> สุ่มรหัสเช็กชื่อ
+          </button>
+          <button onclick="handleTogglePostTest()" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">📝</span> เปิด-ปิด Post-test
+          </button>
+          <button onclick="adminGoto('manage','manageMembersCard')" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">✅</span> อนุมัติสมาชิก
+          </button>
+          <button onclick="switchTab('admin')" class="min-h-[72px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1.5 transition">
+            <span class="text-xl">📊</span> ภาพรวมโครงการ
+          </button>
+          <button onclick="openPwdModal()" class="min-h-[72px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1.5 transition">
+            <span class="text-xl">🔑</span> เปลี่ยนรหัสผ่าน
+          </button>
+          <button onclick="loadDashboardData()" class="min-h-[72px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1.5 transition">
+            <span class="text-xl">🔄</span> รีเฟรชข้อมูล
+          </button>
         </div>
+      </div>
 
-        <div class="modern-card rounded-3xl p-5">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">⚡ ทางลัดจัดการทั้งหมด</h3>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="switchTab('sports')" class="min-h-[64px] rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white text-xs font-semibold shadow-md flex flex-col items-center justify-center gap-1 transition hover:brightness-105">
-              <span class="text-lg">🏃</span> จัดการกีฬาสี
-            </button>
-            <button onclick="switchTab('admin')" class="min-h-[64px] rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-xs font-semibold shadow-md flex flex-col items-center justify-center gap-1 transition hover:brightness-105">
-              <span class="text-lg">📊</span> ภาพรวมโครงการ
-            </button>
-            <button onclick="handleGenerateExerciseCode()" class="min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="shuffle" class="w-4 h-4 text-blue-700"></i> สุ่มรหัสเช็กชื่อ
-            </button>
-            <button onclick="loadDashboardData()" class="min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="refresh-cw" class="w-4 h-4 text-blue-700"></i> รีเฟรชข้อมูลทั้งระบบ
-            </button>
+      <!-- Card 0b: LINE auto-login status -->
+      <div class="modern-card rounded-3xl p-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="fingerprint" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="text-sm font-bold text-slate-900">เข้าระบบแอดมินอัตโนมัติด้วย LINE</h3>
+            <p id="lineBindStatusText" class="text-xs text-slate-500 mt-0.5">กำลังตรวจสอบสถานะ...</p>
           </div>
         </div>
+        <button id="lineBindBtn" onclick="handleToggleMyLineBind()" class="hidden mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+          ผูกบัญชี LINE นี้กับบัญชีแอดมิน
+        </button>
+        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">ผูกครั้งแรกครั้งเดียว — จากนี้เปิดแอปจาก LINE จะเข้าด้วยสิทธิ์ Admin ทันที ไม่ต้องพิมพ์ชื่อผู้ใช้/รหัสผ่านอีก (ใช้กับมือถือเครื่องที่ผูกเท่านั้น)</p>
       </div>
 
       <!-- Card 1: Exercise Code Generator (30 Min TTL) & Post-test Toggle -->
@@ -1023,7 +1045,7 @@
       </div>
 
       <!-- Card 2: Member Approval & RBAC -->
-      <div class="modern-card rounded-3xl p-5 md:p-6">
+      <div id="manageMembersCard" class="modern-card rounded-3xl p-5 md:p-6">
         <div class="flex items-center gap-3 mb-5">
           <div class="w-10 h-10 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
@@ -1584,9 +1606,9 @@
         grid.className = 'max-w-xs mx-auto grid grid-cols-1 px-2 pt-1.5 gap-1';
       } else if (role === 'Admin') {
         items = [
-          { tab: 'manage', icon: 'shield-check', label: 'จัดการระบบ' + (pendingCount > 0 ? ` (${pendingCount})` : '') },
-          { tab: 'admin', icon: 'bar-chart-3', label: 'ภาพรวมโครงการ' },
-          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
+          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' },
+          { tab: 'admin', icon: 'bar-chart-3', label: 'โครงการ' },
+          { tab: 'manage', icon: 'shield-check', label: 'เมนูแอดมิน' + (pendingCount > 0 ? ` (${pendingCount})` : '') }
         ];
         grid.className = 'max-w-md mx-auto grid grid-cols-3 px-2 pt-1.5 gap-2';
       } else if (role === 'Committee') {
@@ -2484,6 +2506,18 @@
       }
 
       if (window.lucide) lucide.createIcons();
+    }
+
+    /** เมนูแอดมิน: ไปยังแท็บเป้าหมายแล้วเลื่อนไปหาการ์ดคำสั่งนั้นทันที (พร้อมไฮไลท์สั้นๆ) */
+    function adminGoto(tab, elementId) {
+      switchTab(tab);
+      setTimeout(() => {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.add('ring-2', 'ring-blue-400');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-blue-400'), 1800);
+      }, 300);
     }
 
     // ==================== ADMIN: จัดการสมาชิกกีฬาสี (Roster) ====================
