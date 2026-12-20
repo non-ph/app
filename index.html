@@ -704,10 +704,6 @@
             <p id="sportsDaysLeft" class="text-2xl font-bold">- วัน</p>
           </div>
         </div>
-        <p class="relative z-10 mt-3 text-[11px] bg-white/15 rounded-xl px-3 py-2 leading-relaxed border border-white/10">
-          🏆 ทีมชนะตัดสินด้วย <strong>"วันสมบูรณ์เฉลี่ยต่อคน"</strong> (ส่งก้าวจริง ≥ ๗,๐๐๐ ก้าว/วัน = ๑ วันสมบูรณ์) •
-          นับก้าวได้ไม่เกิน ๒๕,๐๐๐ ก้าว/วัน • ต้องแนบภาพถ่ายหลักฐานจำนวนก้าว • คณะกรรมการสุ่มตรวจหลักฐานทุกวัน
-        </p>
       </div>
 
       <!-- Join Card (แสดงเมื่อยังไม่ได้เข้าร่วม) -->
@@ -1132,7 +1128,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.8';
+    const APP_BUILD = '2026-12-20.9';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -2683,7 +2679,7 @@
               <div class="mt-3 pt-3 border-t border-white/25 grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-white/95">
                 <span>👥 ส่งผลแล้ว: <b>${t.submitterCount} / ${t.memberCount}</b> คน</span>
                 <span>📊 เฉลี่ย: <b>${fmtNum(t.avgSteps)}</b> ก้าว/คน</span>
-                <span class="sm:col-span-2 mt-0.5">🏅 วันสมบูรณ์เฉลี่ย <b>${t.avgPerfect}</b> วัน/คน (เกณฑ์ตัดสินทีมชนะ)</span>
+                <span class="sm:col-span-2 mt-0.5">🏅 วันสมบูรณ์เฉลี่ย <b>${t.avgPerfect}</b> วัน/คน</span>
               </div>
             </div>
           </div>`;
