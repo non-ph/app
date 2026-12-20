@@ -345,10 +345,44 @@
               <span id="myDepartmentText">-</span>
             </p>
           </div>
-          <button id="homeTrackBtn" onclick="switchTab('track')" class="min-h-[46px] px-5 py-2.5 bg-white hover:bg-blue-50 text-blue-900 text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition shrink-0">
-            <i data-lucide="plus-circle" class="w-4 h-4 text-blue-700"></i>
-            <span>ส่งผลสัปดาห์นี้</span>
-          </button>
+        </div>
+      </div>
+
+      <!-- Exercise Check-in Card (NEW: กรอกรหัสสุ่ม 6 หลัก สะสมแต้มออกกำลังกาย) -->
+      <div class="modern-card rounded-3xl p-5 md:p-6 border-blue-200/80 bg-gradient-to-br from-white via-blue-50/30 to-sky-50/50">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="flame" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">สะสมแต้มเข้าร่วมกิจกรรมออกกำลังกาย (จ-พ-ศ)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">กรอกรหัสตัวเลข ๖ หลักที่ได้รับจากผู้ดูแลหลังเสร็จกิจกรรม (ใช้ได้ภายใน ๓๐ นาที)</p>
+              <div class="mt-2.5 flex items-center gap-3 flex-wrap">
+                <span id="myExercisePointsBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">
+                  เข้าร่วมแล้ว 0 / 36 ครั้ง (0%)
+                </span>
+                <span class="text-[11px] text-slate-500">เกณฑ์โครงการ ≥ ๘๐% (๒๙ ครั้ง)</span>
+              </div>
+              <div class="w-full max-w-xs bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+                <div id="myExerciseBar" class="bg-gradient-to-r from-blue-600 to-sky-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="handleExerciseCheckIn(event)" class="flex items-center gap-2 w-full md:w-auto shrink-0">
+            <input type="text" id="exerciseCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="รหัส 6 หลัก" class="w-full md:w-36 min-h-[48px] px-4 py-2 text-center font-mono font-bold tracking-widest rounded-xl border border-blue-200 bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none">
+            <button type="submit" class="min-h-[48px] px-5 btn-primary text-white text-sm font-semibold rounded-xl whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>รับแต้ม</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Check-in Pills -->
+        <div id="myExerciseHistoryWrap" class="hidden mt-4 pt-3.5 border-t border-blue-100/80">
+          <p class="text-[11px] font-semibold text-slate-500 mb-2">ประวัติการเช็กชื่อล่าสุด:</p>
+          <div id="myExerciseHistoryList" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
 
@@ -397,44 +431,6 @@
           </button>
         </form>
         <div id="ppSummaryBox" class="hidden mt-5 border-t border-slate-100 pt-4"></div>
-      </div>
-
-      <!-- Exercise Check-in Card (NEW: กรอกรหัสสุ่ม 6 หลัก สะสมแต้มออกกำลังกาย) -->
-      <div class="modern-card rounded-3xl p-5 md:p-6 border-blue-200/80 bg-gradient-to-br from-white via-blue-50/30 to-sky-50/50">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex items-start gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
-              <i data-lucide="flame" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-slate-900">สะสมแต้มเข้าร่วมกิจกรรมออกกำลังกาย (จ-พ-ศ)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">กรอกรหัสตัวเลข ๖ หลักที่ได้รับจากผู้ดูแลหลังเสร็จกิจกรรม (ใช้ได้ภายใน ๓๐ นาที)</p>
-              <div class="mt-2.5 flex items-center gap-3 flex-wrap">
-                <span id="myExercisePointsBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">
-                  เข้าร่วมแล้ว 0 / 36 ครั้ง (0%)
-                </span>
-                <span class="text-[11px] text-slate-500">เกณฑ์โครงการ ≥ ๘๐% (๒๙ ครั้ง)</span>
-              </div>
-              <div class="w-full max-w-xs bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
-                <div id="myExerciseBar" class="bg-gradient-to-r from-blue-600 to-sky-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-
-          <form onsubmit="handleExerciseCheckIn(event)" class="flex items-center gap-2 w-full md:w-auto shrink-0">
-            <input type="text" id="exerciseCodeInput" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="รหัส 6 หลัก" class="w-full md:w-36 min-h-[48px] px-4 py-2 text-center font-mono font-bold tracking-widest rounded-xl border border-blue-200 bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none">
-            <button type="submit" class="min-h-[48px] px-5 btn-primary text-white text-sm font-semibold rounded-xl whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="check-circle" class="w-4 h-4"></i>
-              <span>รับแต้ม</span>
-            </button>
-          </form>
-        </div>
-
-        <!-- Recent Check-in Pills -->
-        <div id="myExerciseHistoryWrap" class="hidden mt-4 pt-3.5 border-t border-blue-100/80">
-          <p class="text-[11px] font-semibold text-slate-500 mb-2">ประวัติการเช็กชื่อล่าสุด:</p>
-          <div id="myExerciseHistoryList" class="flex flex-wrap gap-2"></div>
-        </div>
       </div>
 
       <!-- 4 Modern KPI Cards -->
@@ -1133,7 +1129,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.4';
+    const APP_BUILD = '2026-12-20.5';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1707,9 +1703,6 @@
           : 'max-w-sm mx-auto grid grid-cols-2 px-6 pt-1.5 gap-3';
       }
 
-      const homeTrackBtn = document.getElementById('homeTrackBtn');
-      if (homeTrackBtn) homeTrackBtn.classList.toggle('hidden', !SHOW_PROJECT_TABS && role !== 'Admin' && role !== 'Committee');
-
       grid.innerHTML = items.map(it => `
         <button onclick="switchTab('${it.tab}')" data-tab="${it.tab}" class="b-nav-btn min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 transition">
           <i data-lucide="${it.icon}" class="w-5 h-5"></i>
@@ -1911,6 +1904,17 @@
       }
     };
     const PP_ORDER = ['normal', 'risk', 'good', 'watch', 'danger', 'crisis', 'complication'];
+
+    // แนวทาง "ลดระดับสี" ปิงปอง — เป้าหมายและวิธีขยับไปสีที่ดีขึ้น ๑ ระดับ
+    const PP_LADDER = {
+      normal: { goal: 'รักษาระดับ "ปกติ" ไว้ให้นานที่สุด', steps: ['คงวิถี 3อ 2ส ต่อเนื่อง (อาหารดี อารมณ์ดี ออกกำลังกาย งดสูบ งดสุรา)', 'ออกกำลังกายให้ได้อย่างน้อย 150 นาที/สัปดาห์', 'ตรวจความดัน + น้ำตาลในเลือดทุก 1 ปี หรือทุกครั้งที่มารับบริการที่ รพ.สต./ห้องตรวจ'] },
+      risk: { goal: 'จาก "เสี่ยง" → "ปกติ" (FBS < 100 mg/dl และความดัน < 120/80)', steps: ['เลิก/ลดเครื่องดื่มหวานทุกชนิด เปลี่ยนเป็นน้ำเปล่าหรือน้ำชาไม่หวาน — ได้ผลเร็วที่สุดต่อน้ำตาล', 'ลดข้าวแป้งของหวาน เพิ่มผักในแต่ละมื้อ', 'ออกกำลังกายเร็วขึ้นเป็น 150-300 นาที/สัปดาห์ (เดินเร็ว ปั่นจักรยาน ว่ายน้ำ)', 'ถ้าอ้วน/ลงพุง: ลดน้ำหนัก 5-7% ของน้ำหนักตัว ช่วยลดเสี่ยงเบาหวานได้มากกว่า 50%', 'นอนหลับให้พอ 7-8 ชม. ลดความเครียด งดสุรา งดบุหรี่', 'ตรวจซ้ำใน 3-6 เดือน เพื่อยืนยันว่าสีดีขึ้นจริง'] },
+      good: { goal: 'คงสถานะ "คุมได้ดี" อย่างยั่งยืน (FBS < 125, ความดัน < 140/90, HbA1c < 7%)', steps: ['รับประทานยาสม่ำเสมอตามแพทย์สั่ง ห้ามหยุดยาเองแม้ค่าจะปกติ', 'ควบคุมอาหารสำหรับผู้ป่วยเบาหวาน-ความดันโดยเฉพาะ (ลดหวาน มัน เค็ม แป้งพอควร)', 'ชั่งน้ำหนักทุกสัปดาห์ วัดความดันเองที่บ้านบันทึกไว้', 'ตรวจ HbA1c ตามนัดทุก 3-4 เดือน', 'พบแพทย์ตามนัดทุก 1-3 เดือน และพาไปทุกครั้งที่ไม่สามารถควบคุมระดับน้ำตาลได้'] },
+      watch: { goal: 'จาก "เฝ้าระวัง" → ดีขึ้น (FBS < 125 mg/dl และความดัน < 140/90)', steps: ['น้ำตาล 125-154: คุมแป้งต่อนมื้อให้พอดี งดน้ำหวานเด็ดขาด เพิ่มผัก-โปรตีนดี และลดน้ำหนัก 7% ขึ้นไป', 'ความดัน 140-159/90-99: ลดเกลือ/น้ำปลา/ซีอิ๊ว รวมไม่เกิน 1 ช้อนชาต่อวัน (โซเดียม < 2,000 mg) อาหารแบบ DASH ลดของหมักดอง-อาหารสำเร็จรูป', 'ออกกำลังกายหนักปานกลาง 30 นาที × 5 วัน/สัปดาห์', 'รับประทานยาตามแพทย์สั่งอย่างเคร่งครัด (ถ้ามี)', 'ตรวจคัดกรองภาวะแทรกซ้อน (ตา ไต เส้นประสาท หัวใจ) อย่างน้อยปีละ 1 ครั้ง และตรวจซ้ำทุก 3 เดือน'] },
+      danger: { goal: 'จาก "อันตราย" → "เฝ้าระวัง" (FBS < 155 mg/dl และความดัน < 160/100)', steps: ['พบแพทย์เพื่อปรับยาตามนัดทุก 4 สัปดาห์ — ขั้นนี้ปรับพฤติกรรมอย่างเดียวมักไม่พอ ต้องมียาช่วย', 'ควบคุมอาหารหวาน มัน เค็ม อย่างเข้มงวดทุกมื้อ', 'ออกกำลังกายตามกำลังที่ทำได้ ระวังหน้ามืด/ใจสั่น ถ้าผิดปกติให้หยุด', 'ตรวจค่าไตจากเลือด/ปัสสาวะ และตรวจจอประสาทตาอย่างน้อยปีละ 1 ครั้ง', 'วัดความดัน/เจาะน้ำตาลด้วยตนเองอย่างสม่ำเสมอ และจดบันทึกให้แพทย์ดู'] },
+      crisis: { goal: 'พาตัวเองออกจาก "วิกฤต" โดยเร็วที่สุด ปลอดภัยที่สุดคือมือแพทย์', steps: ['พบแพทย์ทันทีเพื่อปรับการรักษา — อย่าปรับยาเอง และอย่ารอให้ออกกำลังกายแก้ปัญหาก่อน', 'รับประทานยาให้ครบตรงเวลา ทุกตัว ตามแพทย์สั่ง', 'วัดความดัน/น้ำตาลด้วยตนเองบ่อยขึ้น (บันทึกทุก 1-2 สัปดาห์) และสังเกตอาการฉุกเฉินเสมอ', 'ครอบครัวช่วยจัดการอาหาร (รสจืดจัด แป้งหวานจำกัด) และการกินยา', 'เข้ารับการติดตามเยี่ยมบ้านจากทีมสุขภาพ/อสม. และไปตรวจตามนัดทุกครั้ง'] },
+      complication: { goal: 'ประนีประนอมโรค: ชะลอโรคแทรกซ้อน + ป้องกันการกำเริบ', steps: ['รับประทานยา 100% ตามแพทย์สั่ง และพบแพทย์ตามนัดทุกครั้ง (ถ้าพลาดนัด รีบนัดใหม่)', 'ควบคุมความดันและน้ำตาลตามเป้าหมายเฉพาะโรคที่แพทย์แต่ละโรคกำหนด', 'ฟื้นฟูร่างกายต่อเนื่องตามคำแนะนำแพทย์เวชศาสตร์ฟื้นฟู/นักกายภาพ', 'ญาติ/ผู้ดูแลเตรียมแผนฉุกเฉิน: จำอาการที่ต้องไป รพ. ทันที และเบอร์ 1669', 'รับการติดตามเยี่ยมบ้านและดูแลโดยทีมสหวิชาชีพ'] }
+    };
     let ppCardLoaded = false;
 
     function ppFormatValues(a) {
@@ -1944,6 +1948,8 @@
       const ui = PP_UI[a.colorKey] || PP_UI.normal;
       const reasons = (a.reasons || []).map(r => '<li class="flex items-start gap-1.5"><span class="text-slate-300 mt-0.5">•</span><span>' + escHtml(r) + '</span></li>').join('');
       const advice = ui.advice.map(t => '<li class="flex items-start gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500"></i><span>' + escHtml(t) + '</span></li>').join('');
+      const lad = PP_LADDER[a.colorKey] || PP_LADDER.normal;
+      const ladSteps = lad.steps.map(t => '<li class="flex items-start gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5"></span><span>' + escHtml(t) + '</span></li>').join('');
       box.innerHTML = `
         <div class="rounded-2xl bg-slate-900 text-white p-4 md:p-5">
           <div class="flex items-center gap-4">
@@ -1959,6 +1965,10 @@
         <div class="mt-3 rounded-2xl border border-slate-100 bg-white p-4">
           <p class="text-xs font-bold text-slate-700 mb-2">ข้อควรปฏิบัติสำหรับสี "${escHtml(a.colorLabel)}"</p>
           <ul class="space-y-1.5 text-xs text-slate-600">${advice}</ul>
+        </div>
+        <div class="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+          <p class="text-xs font-bold text-emerald-800 mb-2 flex items-center gap-1.5"><i data-lucide="trending-down" class="w-4 h-4"></i> ลดระดับสี: ${escHtml(lad.goal)}</p>
+          <ul class="space-y-1.5 text-xs text-emerald-900/80">${ladSteps}</ul>
         </div>`;
       if (window.lucide) lucide.createIcons();
     }
