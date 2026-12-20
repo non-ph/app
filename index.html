@@ -1128,7 +1128,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.9';
+    const APP_BUILD = '2026-12-20.10';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -2015,7 +2015,7 @@
           const ui = PP_UI[res.assessment.colorKey] || PP_UI.normal;
           showToast('ผลประเมิน: สี' + ui.label, res.assessment.colorKey === 'crisis' || res.assessment.colorKey === 'complication' ? 'error' : 'success');
           const role = appState.currentUser ? appState.currentUser.role : 'Member';
-          if (role === 'Admin' || role === 'Committee') loadPingPongSummary();
+          if (role === 'Admin') loadPingPongSummary();
           document.getElementById('pingPongCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
         })
         .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
