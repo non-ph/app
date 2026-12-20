@@ -824,7 +824,7 @@
               <i data-lucide="search-check" class="w-5 h-5"></i>
             </div>
             <div>
-              <h3 class="text-base font-bold text-slate-900">สุ่มตรวจหลักฐานการส่งก้าว (Committee / Admin)</h3>
+              <h3 class="text-base font-bold text-slate-900">สุ่มตรวจหลักฐานการส่งก้าว ( Admin เท่านั้น)</h3>
               <p class="text-xs text-slate-500">ระบบสุ่ม ๕ รายการของวันนี้เพื่อยืนยันความถูกต้อง</p>
             </div>
           </div>
@@ -1128,7 +1128,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.11';
+    const APP_BUILD = '2026-12-20.12';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -2741,7 +2741,7 @@
         }
       }
 
-      // การ์ดสุ่มตรวจ (Committee / Admin)
+      // การ์ดสุ่มตรวจ (Admin เท่านั้น)
       const auditCard = document.getElementById('sportsAuditCard');
       if (s.recentLogs) {
         auditCard.classList.remove('hidden');
@@ -3090,7 +3090,7 @@
         .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
     }
 
-    // --- สุ่มตรวจหลักฐาน (Committee / Admin) ---
+    // --- สุ่มตรวจหลักฐาน (Admin เท่านั้น) ---
     function renderSportsAudit() {
       const s = appState.sports;
       if (!s || !s.recentLogs) { showToast('ไม่มีข้อมูลสำหรับสุ่มตรวจ', 'error'); return; }
