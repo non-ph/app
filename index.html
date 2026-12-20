@@ -293,8 +293,8 @@
               <i data-lucide="party-popper" class="w-5 h-5"></i>
             </div>
             <div>
-              <h3 class="text-base font-bold text-slate-900">ร่วมกิจกรรมกีฬาสีปีใหม่ 🎉</h3>
-              <p class="text-xs text-slate-500">ลงชื่อเร็ว ๓๐ วินาที ไม่ต้องลงทะเบียนโครงการลดอ้วน จับฉลากเข้า ๔ สีอัตโนมัติ</p>
+              <h3 class="text-base font-bold text-slate-900">ยินดีต้อนรับสู่ "กีฬาสีปีใหม่ ๔ สี" 🎉</h3>
+              <p class="text-xs text-slate-500">บัญชี LINE ของคุณเชื่อมต่อแล้ว — กรอกชื่อและเลือกกลุ่มงาน แล้วจับฉลากเข้าทีมได้ทันที ไม่ต้องใช้รหัสผ่าน</p>
             </div>
           </div>
           <div>
@@ -312,7 +312,7 @@
             <span>จับฉลากเข้าทีม & เริ่มสะสมก้าว</span>
           </button>
           <button onclick="backToAuthModes()" class="w-full text-xs font-medium text-slate-400 hover:text-blue-700 underline pt-1">
-            ← กลับหน้าเข้าสู่ระบบ / ลงทะเบียนโครงการ
+            ← ลงทะเบียนโครงการลดความอ้วน / เข้าสู่ระบบสำหรับเจ้าหน้าที่
           </button>
         </div>
 
@@ -1247,15 +1247,17 @@
               applyHospitalLogo(res.logoDataUri);
               populateDepartments();
             }
-            showAuthView();
             if (appState.lineUid) {
-              // Auto-open Register tab for first-time LINE users (no password needed)
-              setAuthMode('register');
+              // ทางเข้ารวมของผู้ใช้ LINE: เข้ากีฬาสีได้ทันที ไม่ต้องใช้รหัสผ่าน
+              showUnifiedLineJoin();
+            } else {
+              showAuthView();
             }
           })
           .withFailureHandler(() => {
             hideLoading();
-            showAuthView();
+            if (appState.lineUid) showUnifiedLineJoin();
+            else showAuthView();
           })
           .getPublicBootstrap();
       }
@@ -1330,6 +1332,7 @@
       document.getElementById('authView').classList.remove('hidden');
       document.getElementById('headerUserBadge').classList.add('hidden');
       document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('sportsQuickJoinBox').classList.add('hidden');
       ['home', 'track', 'hlo', 'sports', 'admin', 'manage'].forEach(t => {
         document.getElementById('tab-' + t).classList.add('hidden');
       });
@@ -2442,13 +2445,24 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    /**
+     * ทางเข้าเดียวของผู้ใช้ LINE ทุกคน (Unified LINE Entry):
+     * ที่ยังไม่เคยลงทะเบียนใด ๆ -> แสดงฟอร์มร่วมกีฬาสีทันที ไม่ต้องใช้รหัสผ่าน
+     * ( links ข้างล่างยังเปิดทางไปลงทะเบียนโครงการ / เข้าสู่ระบบเจ้าหน้าที่ )
+     */
+    function showUnifiedLineJoin() {
+      showAuthView();
+      openSportsQuickJoin();
+    }
+
     function backToAuthModes() {
       document.getElementById('sportsQuickJoinBox').classList.add('hidden');
       if (appState.lineStatus === 'Pending') {
         showLinePendingView();
       } else {
         document.getElementById('authModeTabs').classList.remove('hidden');
-        setAuthMode('login');
+        // ผู้ใช้ LINE ยังไม่มีรหัสผ่าน -> เปิดแท็บลงทะเบียนโครงการให้ก่อน
+        setAuthMode(appState.lineUid ? 'register' : 'login');
         document.getElementById('sportsJoinTeaser').classList.remove('hidden');
       }
       if (window.lucide) lucide.createIcons();
