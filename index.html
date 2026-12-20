@@ -819,9 +819,15 @@
             </button>
           </div>
         </div>
-        <button onclick="handleToggleSportsOpen()" id="sportsCfgToggleBtn" class="mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
-          สลับเปิด-ปิดการรับผล
-        </button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mt-3">
+          <button onclick="handleToggleSportsOpen()" id="sportsCfgToggleBtn" class="w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+            สลับเปิด-ปิดการรับผล
+          </button>
+          <button onclick="handleSportsOpenAuto()" id="sportsCfgAutoBtn" class="hidden w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+            ใช้โหมดอัตโนมัติตามช่วงเวลา
+          </button>
+        </div>
+        <p id="sportsCfgModeText" class="text-[11px] text-slate-500 mt-2 leading-relaxed">-</p>
       </div>
     </section>
 
@@ -2389,12 +2395,20 @@
         if (cfg.startDate) document.getElementById('sportsCfgStart').value = cfg.startDate;
         if (cfg.endDate) document.getElementById('sportsCfgEnd').value = cfg.endDate;
         const tBtn = document.getElementById('sportsCfgToggleBtn');
-        if (cfg.manuallyOpen) {
-          tBtn.textContent = '🔒 ปิดการรับผลชั่วคราว';
-          tBtn.className = 'mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+        const aBtn = document.getElementById('sportsCfgAutoBtn');
+        const modeText = document.getElementById('sportsCfgModeText');
+        const mode = cfg.mode || (cfg.manuallyOpen ? 'open' : 'closed');
+        aBtn.classList.toggle('hidden', mode === 'auto');
+        if (mode === 'closed') {
+          tBtn.textContent = '🔓 เปิดการรับผลอีกครั้ง (บังคับเปิด)';
+          tBtn.className = 'w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition';
+          modeText.textContent = '⏸โหมดปิดบังคับ: ระบบไม่รับผลใหม่จนกว่าจะเปิด (ไม่สนช่วงเวลาแข่งขัน)';
         } else {
-          tBtn.textContent = '🔓 เปิดการรับผลอีกครั้ง';
-          tBtn.className = 'mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition';
+          tBtn.textContent = '🔒 ปิดการรับผลชั่วคราว';
+          tBtn.className = 'w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+          modeText.textContent = mode === 'auto'
+            ? '🤖โหมดอัตโนมัติ: รับผลเฉพาะระหว่าง ' + fmtDateBE(cfg.startDate) + ' – ' + fmtDateBE(cfg.endDate) + ' เท่านั้น'
+            : '▶️โหมดเปิดบังคับ: รับผลนอกช่วงเวลาแข่งขันได้ (กดอัตโนมัติเพื่อกลับโหมดปกติ)';
         }
       } else {
         cfgCard.classList.add('hidden');
@@ -2618,13 +2632,26 @@
 
     function handleToggleSportsOpen() {
       const s = appState.sports;
-      const nextOpen = !(s && s.config && s.config.manuallyOpen);
+      const mode = (s && s.config && (s.config.mode || (s.config.manuallyOpen ? 'open' : 'closed')));
+      const nextOpen = mode !== 'closed';
       showLoading('กำลังอัปเดตสถานะกิจกรรม...');
       callApi('adminSetSportsConfig', { isOpen: nextOpen }, appState.token)
         .then(res => {
           hideLoading();
           if (!res || !res.ok) { showToast(res ? res.error : 'อัปเดตไม่สำเร็จ', 'error'); return; }
-          showToast(nextOpen ? 'เปิดรับผลกีฬาสีแล้ว' : 'ปิดรับผลกีฬาสีชั่วคราว');
+          showToast(nextOpen ? 'เปิดรับผลกีฬาสีแล้ว (บังคับเปิด)' : 'ปิดรับผลกีฬาสีชั่วคราว');
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    function handleSportsOpenAuto() {
+      showLoading('กำลังกลับโหมดอัตโนมัติ...');
+      callApi('adminSetSportsConfig', { isOpen: null }, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'อัปเดตไม่สำเร็จ', 'error'); return; }
+          showToast('กลับสู่โหมดอัตโนมัติตามช่วงเวลาแข่งขันแล้ว');
           loadSportsData();
         })
         .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
