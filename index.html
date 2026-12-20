@@ -829,6 +829,26 @@
         </div>
         <p id="sportsCfgModeText" class="text-[11px] text-slate-500 mt-2 leading-relaxed">-</p>
       </div>
+
+      <!-- Admin: Roster Management Card -->
+      <div id="sportsRosterCard" class="hidden modern-card rounded-3xl p-5 md:p-6">
+        <div class="flex items-center justify-between gap-3 mb-1">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+              <i data-lucide="users-round" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">จัดการสมาชิกกีฬาสี (Admin)</h3>
+              <p class="text-xs text-slate-500" id="sportsRosterCount">กำลังโหลด...</p>
+            </div>
+          </div>
+          <button onclick="loadSportsRoster()" class="min-h-[38px] px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-[11px] font-semibold text-slate-600 shadow-sm flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3 text-teal-500"></i> รีเฟรช
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">เปลี่ยนสีทีม หรือลบสมาชิก (ลบแล้วประวัติก้าวของคนนั้นจะถูกลบด้วย — ใช้กับข้อมูลทดสอบ/คนขอลาออก)</p>
+        <div id="sportsRosterList" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- ==================== TAB 4: PROJECT SUMMARY (COMMITTEE & ADMIN ONLY) ==================== -->
@@ -916,6 +936,43 @@
 
     <!-- ==================== TAB 5: ADMIN CONTROL CENTER (CODE GENERATOR, POST-TEST SWITCH & APPROVAL) ==================== -->
     <section id="tab-manage" class="hidden fade-in space-y-5">
+
+      <!-- Card 0: Admin Quick Hub — ผูก LINE เข้าอัตโนมัติ + ทางลัดจัดการทั้งหมดบนมือถือ -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 modern-card rounded-3xl p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="fingerprint" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-bold text-slate-900">เข้าระบบแอดมินอัตโนมัติด้วย LINE</h3>
+              <p id="lineBindStatusText" class="text-xs text-slate-500 mt-0.5">กำลังตรวจสอบสถานะ...</p>
+            </div>
+          </div>
+          <button id="lineBindBtn" onclick="handleToggleMyLineBind()" class="hidden mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+            ผูกบัญชี LINE นี้กับบัญชีแอดมิน
+          </button>
+          <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">ผูกครั้งแรกครั้งเดียว — จากนี้เปิดแอปจาก LINE จะเข้าด้วยสิทธิ์ Admin ทันที ไม่ต้องพิมพ์ชื่อผู้ใช้/รหัสผ่านอีก (ใช้กับมือถือเครื่องที่ผูกเท่านั้น)</p>
+        </div>
+
+        <div class="modern-card rounded-3xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">⚡ ทางลัดจัดการทั้งหมด</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="switchTab('sports')" class="min-h-[64px] rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white text-xs font-semibold shadow-md flex flex-col items-center justify-center gap-1 transition hover:brightness-105">
+              <span class="text-lg">🏃</span> จัดการกีฬาสี
+            </button>
+            <button onclick="switchTab('admin')" class="min-h-[64px] rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-xs font-semibold shadow-md flex flex-col items-center justify-center gap-1 transition hover:brightness-105">
+              <span class="text-lg">📊</span> ภาพรวมโครงการ
+            </button>
+            <button onclick="handleGenerateExerciseCode()" class="min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="shuffle" class="w-4 h-4 text-blue-700"></i> สุ่มรหัสเช็กชื่อ
+            </button>
+            <button onclick="loadDashboardData()" class="min-h-[52px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-blue-700"></i> รีเฟรชข้อมูลทั้งระบบ
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Card 1: Exercise Code Generator (30 Min TTL) & Post-test Toggle -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -2043,6 +2100,9 @@
 
     // ==================== ADMIN CONTROL CENTER ====================
     function renderAdminControlCenter() {
+      // 0. LINE Bind Status (เข้าแอดมินอัตโนมัติด้วย LINE)
+      loadLineBindStatus();
+
       // 1. Exercise Code Countdown
       startAdminCodeCountdown();
 
@@ -2414,7 +2474,160 @@
         cfgCard.classList.add('hidden');
       }
 
+      // การ์ดจัดการสมาชิก (Admin)
+      const rosterCard = document.getElementById('sportsRosterCard');
+      if (role === 'Admin') {
+        rosterCard.classList.remove('hidden');
+        loadSportsRoster();
+      } else {
+        rosterCard.classList.add('hidden');
+      }
+
       if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== ADMIN: จัดการสมาชิกกีฬาสี (Roster) ====================
+    let sportsRosterCache = [];
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function loadSportsRoster() {
+      if (!appState.token) return;
+      callApi('adminSportsListStaff', {}, appState.token)
+        .then(res => {
+          if (!res || !res.ok) {
+            document.getElementById('sportsRosterCount').textContent = res ? res.error : 'โหลดรายชื่อไม่สำเร็จ';
+            return;
+          }
+          sportsRosterCache = res.staff || [];
+          renderSportsRoster();
+        })
+        .catch(err => { document.getElementById('sportsRosterCount').textContent = 'โหลดรายชื่อไม่สำเร็จ: ' + err.message; });
+    }
+
+    function renderSportsRoster() {
+      const teamOrder = ['Yellow', 'Red', 'Green', 'Blue'];
+      const counts = { Yellow: 0, Red: 0, Green: 0, Blue: 0 };
+      sportsRosterCache.forEach(st => { if (counts[st.team] !== undefined) counts[st.team]++; });
+      document.getElementById('sportsRosterCount').textContent =
+        'ทั้งหมด ' + sportsRosterCache.length + ' คน • 💛' + counts.Yellow + ' ❤️' + counts.Red + ' 💚' + counts.Green + ' 💙' + counts.Blue;
+
+      const sorted = [...sportsRosterCache].sort((a, b) =>
+        (teamOrder.indexOf(a.team) - teamOrder.indexOf(b.team)) || a.fullName.localeCompare(b.fullName, 'th'));
+
+      const listEl = document.getElementById('sportsRosterList');
+      if (!sorted.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีสมาชิกเข้าร่วม — รายชื่อจะขึ้นที่นี่เมื่อมีคนกดเข้าร่วมกีฬาสี</p>';
+        return;
+      }
+      listEl.innerHTML = sorted.map(st => {
+        const ui = SPORT_TEAM_UI[st.team] || SPORT_TEAM_UI.Blue;
+        const opts = teamOrder.map(t => '<option value="' + t + '"' + (t === st.team ? ' selected' : '') + '>' + SPORT_TEAM_UI[t].heart + ' ' + SPORT_TEAM_UI[t].label + '</option>').join('');
+        return `
+          <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-slate-800 truncate">${escHtml(st.fullName)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escHtml(st.staffId)} • ${escHtml(st.department)}</p>
+            </div>
+            <select onchange="handleAdminSetTeam('${escHtml(st.staffId)}', this.value)" class="shrink-0 min-h-[40px] max-w-[110px] px-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-teal-500/30">${opts}</select>
+            <button onclick="handleAdminRemoveStaff('${escHtml(st.staffId)}')" title="ลบสมาชิกคนนี้" class="shrink-0 w-10 h-10 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleAdminSetTeam(staffId, team) {
+      showLoading('กำลังเปลี่ยนทีม...');
+      callApi('adminSportsSetTeam', { staffId: staffId, team: team }, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) {
+            showToast(res ? res.error : 'เปลี่ยนทีมไม่สำเร็จ', 'error');
+            loadSportsRoster();
+            return;
+          }
+          const st = sportsRosterCache.find(x => x.staffId === staffId);
+          if (st) st.team = team;
+          showToast(res.fullName + ' ย้ายไป ' + ((SPORT_TEAM_UI[team] || {}).label || team) + ' แล้ว');
+          renderSportsRoster();
+          appState.sports = null;
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); loadSportsRoster(); });
+    }
+
+    function handleAdminRemoveStaff(staffId) {
+      const st = sportsRosterCache.find(x => x.staffId === staffId);
+      if (!st) return;
+      if (!confirm('ยืนยันลบ "' + st.fullName + '" (' + st.staffId + ')\n\nประวัติการส่งก้าวของคนนี้จะถูกลบออกไปทั้งหมดด้วย')) return;
+      showLoading('กำลังลบสมาชิก...');
+      callApi('adminSportsRemoveStaff', { staffId: staffId }, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'ลบไม่สำเร็จ', 'error'); return; }
+          showToast('ลบ ' + (res.fullName || st.fullName) + ' และประวัติ ' + res.removedLogs + ' รายการแล้ว');
+          loadSportsRoster();
+          appState.sports = null;
+          loadSportsData();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+    }
+
+    // ==================== ADMIN: ผูก LINE เข้าระบบอัตโนมัติ ====================
+    function loadLineBindStatus() {
+      const txt = document.getElementById('lineBindStatusText');
+      const btn = document.getElementById('lineBindBtn');
+      if (!txt || !btn) return;
+      if (!appState.token) { txt.textContent = 'เข้าสู่ระบบด้วยบัญชี Admin ก่อนจึงจะผูกได้'; btn.classList.add('hidden'); return; }
+      callApi('adminLineBindStatus', {}, appState.token)
+        .then(res => {
+          if (!res || !res.ok) { txt.textContent = res ? res.error : 'ตรวจสอบสถานะไม่สำเร็จ'; btn.classList.add('hidden'); return; }
+          appState.lineBound = !!res.bound;
+          if (res.bound) {
+            txt.innerHTML = '<span class="text-emerald-600 font-semibold">✓ ผูกแล้ว</span> (' + escHtml(res.uidMasked) + ') — เปิดจาก LINE ด้วยมือถือเครื่องนี้ เข้าแอดมินอัตโนมัติ';
+            btn.textContent = 'ยกเลิกการผูกบัญชี LINE นี้';
+            btn.className = 'mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+          } else {
+            txt.textContent = appState.lineUid ? 'ยังไม่ได้ผูก — กดปุ่มด้านล่างเพื่อใช้ LINE นี้ล็อกอินอัตโนมัติ' : 'ยังไม่พบบัญชี LINE — กรุณาเปิดแอปผ่าน LINE (LIFF) เพื่อผูก';
+            btn.textContent = 'ผูกบัญชี LINE นี้กับบัญชีแอดมิน';
+            btn.className = 'mt-3 w-full sm:w-auto min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition';
+          }
+          btn.classList.toggle('hidden', appState.currentUser && appState.currentUser.role !== 'Admin');
+        })
+        .catch(() => { txt.textContent = 'ตรวจสอบสถานะไม่สำเร็จ'; });
+    }
+
+    function handleToggleMyLineBind() {
+      if (appState.lineBound) {
+        if (!confirm('ยกเลิกการผูก LINE? หลังจากนั้นจะต้องกรอกชื่อผู้ใช้/รหัสผ่านทุกครั้ง')) return;
+        showLoading('กำลังยกเลิกการผูก...');
+        callApi('adminBindLine', { lineUid: '' }, appState.token)
+          .then(res => {
+            hideLoading();
+            if (!res || !res.ok) { showToast(res ? res.error : 'ยกเลิกไม่สำเร็จ', 'error'); return; }
+            showToast('ยกเลิกการผูก LINE แล้ว');
+            loadLineBindStatus();
+          })
+          .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
+        return;
+      }
+      if (!appState.lineUid) {
+        showToast('กรุณาเปิดแอปผ่าน LINE (LIFF) ก่อนถึงจะผูกได้', 'error');
+        return;
+      }
+      showLoading('กำลังผูกบัญชี LINE...');
+      callApi('adminBindLine', { lineUid: appState.lineUid }, appState.token)
+        .then(res => {
+          hideLoading();
+          if (!res || !res.ok) { showToast(res ? res.error : 'ผูกไม่สำเร็จ', 'error'); return; }
+          showToast('ผูกสำเร็จ! เปิดจาก LINE ครั้งถัดไปเข้าแอดมินอัตโนมัติ');
+          loadLineBindStatus();
+        })
+        .catch(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); });
     }
 
     // --- เข้าร่วมทีมจากในแท็บ (สมาชิกโครงการอยู่แล้ว) ---
