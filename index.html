@@ -345,7 +345,7 @@
               <span id="myDepartmentText">-</span>
             </p>
           </div>
-          <button onclick="switchTab('track')" class="min-h-[46px] px-5 py-2.5 bg-white hover:bg-blue-50 text-blue-900 text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition shrink-0">
+          <button id="homeTrackBtn" onclick="switchTab('track')" class="min-h-[46px] px-5 py-2.5 bg-white hover:bg-blue-50 text-blue-900 text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition shrink-0">
             <i data-lucide="plus-circle" class="w-4 h-4 text-blue-700"></i>
             <span>ส่งผลสัปดาห์นี้</span>
           </button>
@@ -1086,7 +1086,10 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.2';
+    const APP_BUILD = '2026-12-20.3';
+
+    // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
+    const SHOW_PROJECT_TABS = false;
     (function autoUpdateCheck() {
       try {
         fetch(window.location.pathname + '?_vc=' + Date.now(), { cache: 'no-store' })
@@ -1640,14 +1643,25 @@
         ];
         grid.className = 'max-w-2xl mx-auto grid grid-cols-5 px-2 pt-1.5 gap-1';
       } else {
-        items = [
-          { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
-          { tab: 'track', icon: 'activity', label: 'ส่งผล' },
-          { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
-          { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
-        ];
-        grid.className = 'max-w-md mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1';
+        // สมาชิกทั่วไป: ช่วงกีฬาสีซ่อนส่งผล/HLO (ควบคุมด้วย SHOW_PROJECT_TABS)
+        items = SHOW_PROJECT_TABS
+          ? [
+              { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
+              { tab: 'track', icon: 'activity', label: 'ส่งผล' },
+              { tab: 'hlo', icon: 'graduation-cap', label: 'HLO' },
+              { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
+            ]
+          : [
+              { tab: 'home', icon: 'layout-dashboard', label: 'ภาพรวม' },
+              { tab: 'sports', icon: 'footprints', label: 'กีฬาสี' }
+            ];
+        grid.className = SHOW_PROJECT_TABS
+          ? 'max-w-md mx-auto grid grid-cols-4 px-2 pt-1.5 gap-1'
+          : 'max-w-sm mx-auto grid grid-cols-2 px-6 pt-1.5 gap-3';
       }
+
+      const homeTrackBtn = document.getElementById('homeTrackBtn');
+      if (homeTrackBtn) homeTrackBtn.classList.toggle('hidden', !SHOW_PROJECT_TABS && role !== 'Admin' && role !== 'Committee');
 
       grid.innerHTML = items.map(it => `
         <button onclick="switchTab('${it.tab}')" data-tab="${it.tab}" class="b-nav-btn min-h-[54px] rounded-2xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 transition">
