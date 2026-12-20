@@ -1128,7 +1128,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.12';
+    const APP_BUILD = '2026-12-20.13';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1745,6 +1745,7 @@
       if (role === 'Committee' && tab === 'manage') tab = 'admin';
       if (role === 'Committee' && tab === 'admin' && !SHOW_PROJECT_TABS) tab = 'home';
 
+      if (tab !== 'sports') sportsAuditPinned = false;
       appState.currentTab = tab;
 
       ['home', 'track', 'hlo', 'sports', 'admin', 'manage'].forEach(t => {
@@ -2629,6 +2630,8 @@
         });
     }
 
+    let sportsAuditPinned = false; // เปิดการ์ดสุ่มตรวจชั่วคราวเมื่อ Admin กดจากพื้นที่ผู้ดูแล
+
     function renderSportsTab() {
       const s = appState.sports;
       if (!s) { loadSportsData(); return; }
@@ -2741,9 +2744,9 @@
         }
       }
 
-      // การ์ดสุ่มตรวจ (Admin เท่านั้น)
+      // การ์ดสุ่มตรวจ (Admin เท่านั้น + เรียกดูเมื่อกดจากพื้นที่ผู้ดูแล)
       const auditCard = document.getElementById('sportsAuditCard');
-      if (s.recentLogs) {
+      if (s.recentLogs && sportsAuditPinned) {
         auditCard.classList.remove('hidden');
       } else {
         auditCard.classList.add('hidden');
@@ -2789,6 +2792,7 @@
 
     /** เมนูแอดมิน: ไปยังแท็บเป้าหมายแล้วเลื่อนไปหาการ์ดคำสั่งนั้นทันที (พร้อมไฮไลท์สั้นๆ) */
     function adminGoto(tab, elementId) {
+      if (elementId === 'sportsAuditCard') sportsAuditPinned = true;
       switchTab(tab);
       setTimeout(() => {
         const el = document.getElementById(elementId);
