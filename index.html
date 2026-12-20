@@ -199,9 +199,6 @@
           <button onclick="showAdminLoginFallback()" class="text-xs font-medium text-slate-400 hover:text-blue-700 underline pt-1">
             เข้าสู่ระบบสำหรับผู้ดูแล (Admin)
           </button>
-          <button onclick="openSportsQuickJoin()" class="block w-full text-xs font-semibold text-orange-600 hover:text-orange-700 underline pt-1">
-            🎉 ข้ามไปร่วมกิจกรรมกีฬาสีปีใหม่ก่อน (ไม่ต้องรออนุมัติ)
-          </button>
         </div>
 
         <div id="authModeTabs" class="p-4 pb-0">
@@ -240,6 +237,11 @@
         </form>
 
         <form id="registerBox" onsubmit="handleRegister(event)" class="hidden p-6 space-y-3.5">
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] leading-relaxed text-emerald-800">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 inline align-text-bottom"></i>
+            <b>ลงทะเบียนครั้งเดียว — บัญชีเดียวใช้ได้ทุกกิจกรรม</b> (HLO 5 มิติ + กีฬาสีปีใหม่ + ปิงปอง ๗ สี)<br>
+            ส่งแล้วรอแอดมินอนุมัติ เมื่ออนุมัติแล้วเข้าหน้ากีฬาสี ระบบจะ<b>จับฉลากเข้าทีมให้อัตโนมัติ</b> ไม่ต้องกรอกซ้ำ
+          </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
             <input type="text" id="regFullName" required placeholder="เช่น นางสาวสมใจ รักสุขภาพ" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600 outline-none transition">
@@ -316,8 +318,8 @@
           </button>
         </div>
 
-        <!-- Sports Teaser (สำหรับผู้ที่ยังไม่ได้เข้าสู่ระบบ) -->
-        <div id="sportsJoinTeaser" class="mx-5 mb-5 mt-4">
+        <!-- Sports Teaser (ปิดถาวร: ทุกกิจกรรมใช้บัญชีโครงการบัญชีเดียว ตามนโยบายอนุมัติโดยแอดมิน) -->
+        <div id="sportsJoinTeaser" class="hidden mx-5 mb-5 mt-4">
           <button onclick="openSportsQuickJoin()" class="w-full min-h-[46px] px-4 rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50/60 hover:bg-orange-100/70 text-orange-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
             <i data-lucide="trophy" class="w-4 h-4"></i>
             <span>เฉพาะกิจ! ร่วมกิจกรรม "กีฬาสีปีใหม่ ๔ สี" (ลงชื่ออย่างเดียว ไม่ต้องลงทะเบียนโครงการ)</span>
@@ -1129,7 +1131,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.14';
+    const APP_BUILD = '2026-12-20.15';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1333,6 +1335,7 @@
                   // Pending or Rejected -> ตรวจสอบสิทธิ์กีฬาสีก่อนแสดงหน้ารออนุมัติ
                   const sid = await callApi('getSportsIdentity', { lineUid: appState.lineUid });
                   if (sid && sid.ok && sid.found) {
+                    if (sid.account && sid.token) { enterFullAppAfterUpgrade(sid); return; }
                     enterSportsOnly(sid);
                     return;
                   }
@@ -1351,6 +1354,7 @@
                 // ไม่ใช่สมาชิกโครงการ -> เป็นสมาชิกกีฬาสีหรือไม่?
                 const sid = await callApi('getSportsIdentity', { lineUid: appState.lineUid });
                 if (sid && sid.ok && sid.found) {
+                  if (sid.account && sid.token) { enterFullAppAfterUpgrade(sid); return; }
                   enterSportsOnly(sid);
                   return;
                 }
@@ -2608,6 +2612,17 @@
       }
     }
 
+    /** คนเดียวบัญชีเดียว: หลัง backend อัปเกรดบัญชีกีฬาสี → เข้าแอปเต็มทุกกิจกรรม (HLO/ปิงปอง/กีฬาสี) */
+    function enterFullAppAfterUpgrade(res) {
+      localStorage.removeItem('nonsila_sports_token');
+      appState.sportsOnly = false;
+      appState.sportsToken = '';
+      appState.token = res.token;
+      appState.loggedInViaLine = true;
+      localStorage.setItem('nonsila_auth_token', res.token);
+      loadDashboardData();
+    }
+
     function loadSportsData(prefetched) {
       if (prefetched) {
         appState.sports = prefetched;
@@ -2992,12 +3007,20 @@
 
     /**
      * ทางเข้าเดียวของผู้ใช้ LINE ทุกคน (Unified LINE Entry):
-     * ที่ยังไม่เคยลงทะเบียนใด ๆ -> แสดงฟอร์มร่วมกีฬาสีทันที ไม่ต้องใช้รหัสผ่าน
-     * ( links ข้างล่างยังเปิดทางไปลงทะเบียนโครงการ / เข้าสู่ระบบเจ้าหน้าที่ )
+     * ที่ยังไม่เคยลงทะเบียนใด ๆ -> แสดงฟอร์มลงทะเบียนโครงการ (บัญชีเดียวทุกกิจกรรม)
+     * รอแอดมินอนุมัติ -> กีฬาสีเข้าร่วมอัตโนมัติ (backend auto-join) ไม่ต้องกรอกซ้ำ
      */
     function showUnifiedLineJoin() {
       showAuthView();
-      openSportsQuickJoin();
+      if (appState.lineStatus === 'Pending') {
+        showLinePendingView();
+        return;
+      }
+      document.getElementById('authModeTabs').classList.remove('hidden');
+      setAuthMode('register');
+      const nameEl = document.getElementById('regFullName');
+      if (!nameEl.value && appState.lineDisplayName) nameEl.value = appState.lineDisplayName;
+      if (window.lucide) lucide.createIcons();
     }
 
     function backToAuthModes() {
@@ -3008,7 +3031,6 @@
         document.getElementById('authModeTabs').classList.remove('hidden');
         // ผู้ใช้ LINE ยังไม่มีรหัสผ่าน -> เปิดแท็บลงทะเบียนโครงการให้ก่อน
         setAuthMode(appState.lineUid ? 'register' : 'login');
-        document.getElementById('sportsJoinTeaser').classList.remove('hidden');
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -3029,6 +3051,11 @@
         .then(res => {
           hideLoading();
           if (!res || !res.ok) { showToast(res ? res.error : 'เข้าร่วมไม่สำเร็จ', 'error'); return; }
+          if (res.account && res.token && res.role !== 'Sports') {
+            showToast(res.message || 'เข้าร่วมสำเร็จ! บัญชีเดียวใช้ได้ทุกกิจกรรม');
+            enterFullAppAfterUpgrade(res);
+            return;
+          }
           if (!res.token) { showToast('บัญชีนี้ผูกกับระบบโครงการแล้ว กรุณาเข้าสู่ระบบปกติ', 'error'); return; }
           showToast(res.already ? 'คุณเป็นสมาชิกกีฬาสีอยู่แล้ว ยินดีต้อนรับกลับ!' : (res.message || 'เข้าร่วมสำเร็จ!'));
           enterSportsOnly(res);
