@@ -1085,6 +1085,21 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzODm5YayH5EaiLdvOA_hleZHu4AA0i0Go0WhiaxxAyNrIUKkKaL8E3gZrKyeaZK5Oj-w/exec';
     const LIFF_ID = '2012893062-8Em4CiFq';
 
+    // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
+    const APP_BUILD = '2026-12-20.2';
+    (function autoUpdateCheck() {
+      try {
+        fetch(window.location.pathname + '?_vc=' + Date.now(), { cache: 'no-store' })
+          .then(r => (r.ok ? r.text() : ''))
+          .then(html => {
+            if (html && html.indexOf('APP_BUILD') !== -1 && html.indexOf("APP_BUILD = '" + APP_BUILD + "'") === -1) {
+              window.location.replace(window.location.pathname + '?v=' + Date.now());
+            }
+          })
+          .catch(() => {});
+      } catch (e) {}
+    })();
+
     async function callApi(action, payload = {}, token = '') {
       const resp = await fetch(GAS_API_URL, {
         method: 'POST',
