@@ -339,6 +339,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span id="myNoId" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white">NS-000</span>
               <span id="myRoleBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-400/30 text-sky-50 border border-sky-300/30">Member</span>
+              <span id="myRoleModelBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/90 text-amber-950 border border-amber-200/60">🏆 บุคคลต้นแบบสุขภาพ</span>
               <span id="myHloBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-blue-50">ยังไม่ประเมิน HLO</span>
             </div>
             <h2 id="myFullName" class="text-xl md:text-2xl font-bold mt-2 tracking-tight">-</h2>
@@ -572,6 +573,33 @@
             </div>
           </div>
 
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+            <h4 class="text-sm font-bold text-emerald-900 mb-1">ประเมินการปรับเปลี่ยนพฤติกรรม "๓ อ. ๒ ส." สัปดาห์นี้</h4>
+            <p class="text-[11px] text-emerald-700 mb-3">ติ๊กข้อที่ทำจริงตามความเป็นจริง (ครบ ≥ ๔ ข้อ นับเป็นสัปดาห์บันทึกสมบูรณ์ตามเกณฑ์ประเมินโครงการ)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2.5 rounded-xl bg-white border border-emerald-100 px-3 py-2.5 cursor-pointer hover:bg-emerald-50 transition">
+                <input type="checkbox" id="habitEat" class="w-5 h-5 accent-emerald-600">
+                <span class="text-[13px] font-medium text-slate-700">🍽 ๓อ. กินอาหารถูกหลัก ๒:๑:๑ ลดหวาน-มัน-เค็ม</span>
+              </label>
+              <label class="flex items-center gap-2.5 rounded-xl bg-white border border-emerald-100 px-3 py-2.5 cursor-pointer hover:bg-emerald-50 transition">
+                <input type="checkbox" id="habitExercise" class="w-5 h-5 accent-emerald-600">
+                <span class="text-[13px] font-medium text-slate-700">🏃 ๓อ. ออกกำลังกายสม่ำเสมอ ≥ ๑๕๐ นาที</span>
+              </label>
+              <label class="flex items-center gap-2.5 rounded-xl bg-white border border-emerald-100 px-3 py-2.5 cursor-pointer hover:bg-emerald-50 transition">
+                <input type="checkbox" id="habitSleep" class="w-5 h-5 accent-emerald-600">
+                <span class="text-[13px] font-medium text-slate-700">😴 ๓อ. นอนหลับเพียงพอ ≥ ๗ ชม./คืน</span>
+              </label>
+              <label class="flex items-center gap-2.5 rounded-xl bg-white border border-emerald-100 px-3 py-2.5 cursor-pointer hover:bg-emerald-50 transition">
+                <input type="checkbox" id="habitNoSmoke" class="w-5 h-5 accent-emerald-600">
+                <span class="text-[13px] font-medium text-slate-700">🚭 ๒ส. ไม่สูบบุหรี่/บุหรี่ไฟฟ้า</span>
+              </label>
+              <label class="flex items-center gap-2.5 rounded-xl bg-white border border-emerald-100 px-3 py-2.5 cursor-pointer hover:bg-emerald-50 transition">
+                <input type="checkbox" id="habitNoAlcohol" class="w-5 h-5 accent-emerald-600">
+                <span class="text-[13px] font-medium text-slate-700">🍺 ๒ส. ไม่ดื่มสุรา/เครื่องดื่มแอลกอฮอล์</span>
+              </label>
+            </div>
+          </div>
+
           <button type="submit" class="w-full sm:w-auto min-h-[48px] px-7 btn-primary text-white font-semibold rounded-xl flex items-center justify-center gap-2">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span>บันทึกผลการติดตาม</span>
@@ -592,11 +620,12 @@
                 <th class="py-3 px-2.5 font-semibold">น้ำหนัก (กก.)</th>
                 <th class="py-3 px-2.5 font-semibold">รอบเอว (ซม.)</th>
                 <th class="py-3 px-2.5 font-semibold">ภาพอาหาร</th>
+                <th class="py-3 px-2.5 font-semibold">๓อ.๒ส.</th>
                 <th class="py-3 px-2.5 font-semibold">วันที่ส่ง</th>
               </tr>
             </thead>
             <tbody id="myTrackingTableBody" class="divide-y divide-slate-100">
-              <tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีประวัติการส่งผล</td></tr>
+              <tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีประวัติการส่งผล</td></tr>
             </tbody>
           </table>
         </div>
@@ -898,6 +927,81 @@
 
     <!-- ==================== TAB 4: PROJECT SUMMARY (COMMITTEE & ADMIN ONLY) ==================== -->
     <section id="tab-admin" class="hidden fade-in space-y-5">
+
+      <!-- ==================== แผนปฏิบัติการ ๓๖๗ : ตัวชี้วัด KK101 ==================== -->
+      <div id="plan367Card" class="modern-card rounded-3xl p-5 md:p-6 border border-blue-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="target" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base md:text-lg font-bold text-slate-900">ตัวชี้วัดแผนปฏิบัติการ ๓๖๗ (KK101)</h3>
+              <p class="text-xs text-slate-500">ลดภาวะโรคอ้วนในวัยทำงาน ปีงบประมาณ ๒๕๗๐ • อ้างอิงแผนฯ ที่อนุมัติแล้ว</p>
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="loadPlan367()" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">🔄 รีเฟรช</button>
+            <button onclick="exportPlan367Csv()" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">⬇ Export CSV</button>
+          </div>
+        </div>
+
+        <p id="p367Meta" class="text-xs text-slate-500 mb-4">กำลังคำนวณข้อมูล...</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" id="p367KpiGrid"></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5" id="p367StatRow"></div>
+
+        <div class="overflow-x-auto mb-5">
+          <table class="w-full text-left text-sm border-collapse min-w-[620px]">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs bg-slate-50/80">
+                <th class="py-2.5 px-3 font-semibold">กลุ่มงาน / ฝ่าย</th>
+                <th class="py-2.5 px-3 text-center font-semibold">สมาชิก</th>
+                <th class="py-2.5 px-3 text-center font-semibold">HLO ผ่าน</th>
+                <th class="py-2.5 px-3 text-center font-semibold">ลด ≥ ๓%</th>
+                <th class="py-2.5 px-3 text-center font-semibold">สัปดาห์ส่งผลเฉลี่ย</th>
+                <th class="py-2.5 px-3 text-center font-semibold">เช็กชื่อออกกำลังกายเฉลี่ย</th>
+              </tr>
+            </thead>
+            <tbody id="p367DeptBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- บุคคลต้นแบบสุขภาพ (อย่างน้อย ๒ คน ตามแผน) -->
+        <div id="p367RmCard" class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 mb-4 hidden">
+          <h4 class="text-sm font-bold text-amber-900 mb-1">🏆 บุคคลต้นแบบสุขภาพ (เป้าหมาย ≥ ๒ คน)</h4>
+          <p class="text-[11px] text-amber-700 mb-3">สำหรับกิจกรรมเชิดชูเกียรติและมอบรางวัลวัสดุส่งเสริมสุขภาพตามแผน</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+            <select id="p367RmSelect" class="min-h-[44px] px-3 rounded-xl border border-amber-200 bg-white text-sm outline-none focus:ring-2 focus:ring-amber-400/40"></select>
+            <input type="text" id="p367RmReason" placeholder="เหตุผล/จุดเด่น (ถ้ามี)" class="min-h-[44px] px-3 rounded-xl border border-amber-200 bg-white text-sm outline-none focus:ring-2 focus:ring-amber-400/40 sm:col-span-2">
+          </div>
+          <button onclick="handleP367SaveRoleModel()" class="min-h-[42px] px-5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">บันทึกบุคคลต้นแบบ</button>
+          <div id="p367RmList" class="mt-3 space-y-1.5"></div>
+        </div>
+
+        <!-- บันทึกกิจกรรมโครงการ (ประชุม ๔ ครั้ง / อบรม / ออกกำลังกาย / มอบรางวัล) -->
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4">
+          <h4 class="text-sm font-bold text-indigo-900 mb-1">📒 บันทึกกิจกรรมโครงการ (ใช้เขียนรายงานสรุปผล)</h4>
+          <p class="text-[11px] text-indigo-700 mb-3">เช่น ประชุมคณะกรรมการ ๔ ครั้ง, อบรมโภชนาการ ๒:๑:๑, แข่งกีฬาสี, มอบรางวัลต้นแบบ</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+            <select id="p367ActType" class="min-h-[44px] px-3 rounded-xl border border-indigo-200 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-400/40">
+              <option>ประชุมคณะกรรมการ</option>
+              <option>อบรม/ให้ความรู้</option>
+              <option>กิจกรรมออกกำลังกาย</option>
+              <option>ติดตาม/ปรับเปลี่ยนพฤติกรรม</option>
+              <option>เชิดชูเกียรติ/มอบรางวัล</option>
+              <option>อื่น ๆ</option>
+            </select>
+            <input type="date" id="p367ActDate" class="min-h-[44px] px-3 rounded-xl border border-indigo-200 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-400/40">
+            <input type="number" min="0" id="p367ActCount" placeholder="ผู้เข้าร่วม (คน)" class="min-h-[44px] px-3 rounded-xl border border-indigo-200 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-400/40">
+            <button type="button" onclick="handleP367SaveActivity()" class="min-h-[44px] px-4 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">+ บันทึกกิจกรรม</button>
+          </div>
+          <input type="text" id="p367ActTitle" placeholder="ชื่อกิจกรรม * เช่น ประชุมคณะกรรมการ HLO ครั้งที่ ๑" class="w-full min-h-[44px] px-3 rounded-xl border border-indigo-200 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-400/40 mb-2">
+          <input type="text" id="p367ActDetail" placeholder="รายละเอียดสั้น ๆ (ถ้ามี)" class="w-full min-h-[44px] px-3 rounded-xl border border-indigo-200 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-400/40 mb-3">
+          <div id="p367ActList" class="space-y-1.5"></div>
+        </div>
+      </div>
       <div class="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 class="text-lg font-bold text-slate-900">ภาพรวมโครงการ (HLO รพ.โนนศิลา)</h2>
@@ -1011,6 +1115,9 @@
           </button>
           <button onclick="adminGoto('manage','manageMembersCard')" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
             <span class="text-xl">✅</span> อนุมัติสมาชิก
+          </button>
+          <button onclick="adminGoto('admin','plan367Card')" class="min-h-[72px] rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 text-white text-[11px] font-semibold shadow-md flex flex-col items-center justify-center gap-1.5 transition hover:brightness-110">
+            <span class="text-xl">🎯</span> KPI แผน ๓๖๗
           </button>
           <button onclick="switchTab('admin')" class="min-h-[72px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold flex flex-col items-center justify-center gap-1.5 transition">
             <span class="text-xl">📊</span> ภาพรวมโครงการ
@@ -1131,7 +1238,7 @@
     const LIFF_ID = '2012893062-8Em4CiFq';
 
     // เวอร์ชันแอป — ต้องแก้ค่านี้ทุกครั้งที่ deploy หน้าเว็บใหม่ (ระบบจะตรวจและ reload อัตโนมัติ)
-    const APP_BUILD = '2026-12-20.20';
+    const APP_BUILD = '2026-12-21.21';
 
     // ช่วงกีฬาสี: ซ่อนแท็บโครงการ (ส่งผล/HLO/โครงการ) จากสมาชิกทั่วไป — เปลี่ยนเป็น true เพื่อเปิดกลับ
     const SHOW_PROJECT_TABS = false;
@@ -1801,6 +1908,7 @@
 
       document.getElementById('myNoId').textContent = user.noId || 'NS-NEW';
       document.getElementById('myRoleBadge').textContent = user.role;
+      document.getElementById('myRoleModelBadge').classList.toggle('hidden', !user.roleModel);
       document.getElementById('myFullName').textContent = user.fullName;
       document.getElementById('myDepartmentText').textContent = user.department;
 
@@ -2153,7 +2261,9 @@
         currentWeight: document.getElementById('trackWeight').value,
         currentWaist: document.getElementById('trackWaist').value || 0,
         mealPhotoBase64: appState.mealPhotoBase64,
-        mealPhotoMime: appState.mealPhotoMime
+        mealPhotoMime: appState.mealPhotoMime,
+        habits: ['habitEat', 'habitExercise', 'habitSleep', 'habitNoSmoke', 'habitNoAlcohol']
+          .map(id => document.getElementById(id).checked)
       };
       showLoading('กำลังบันทึกข้อมูลรายสัปดาห์...');
       google.script.run
@@ -2166,6 +2276,7 @@
           appState.mealPhotoBase64 = '';
           document.getElementById('trackPhotoInput').value = '';
           document.getElementById('mealPhotoPreviewWrap').classList.add('hidden');
+          ['habitEat', 'habitExercise', 'habitSleep', 'habitNoSmoke', 'habitNoAlcohol'].forEach(id => document.getElementById(id).checked = false);
           showToast(res.mode === 'updated' ? 'อัปเดตข้อมูลสัปดาห์นี้เรียบร้อย!' : 'บันทึกข้อมูลรายสัปดาห์เรียบร้อย!');
           loadDashboardData();
         })
@@ -2180,7 +2291,7 @@
       const tbody = document.getElementById('myTrackingTableBody');
       const myLogs = [...appState.myTrackingLogs].sort((a, b) => b.weekNo - a.weekNo);
       if (myLogs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีประวัติการส่งผล</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีประวัติการส่งผล</td></tr>';
         return;
       }
       tbody.innerHTML = myLogs.map(l => `
@@ -2189,6 +2300,7 @@
           <td class="py-3 px-2.5 font-medium">${l.currentWeight}</td>
           <td class="py-3 px-2.5">${l.currentWaist || '-'}</td>
           <td class="py-3 px-2.5">${l.mealPhotoUrl ? `<a href="${l.mealPhotoUrl}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100">ดูภาพ</a>` : '<span class="text-slate-400">-</span>'}</td>
+          <td class="py-3 px-2.5 text-center text-xs font-semibold ${l.habitCount >= 4 ? 'text-emerald-600' : 'text-slate-500'}">${l.habitCount > 0 ? l.habitCount + ' / ๕' : '-'}</td>
           <td class="py-3 px-2.5 text-xs text-slate-500">${l.submitDate}</td>
         </tr>
       `).join('');
@@ -2377,6 +2489,174 @@
           </tr>
         `).join('');
       }
+
+      loadPlan367();
+    }
+
+    // ==================== PLAN 367 KPI (แผนปฏิบัติการลดโรคอ้วน ปี ๒๕๗๐) ====================
+    let plan367Data = null;
+
+    function loadPlan367() {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.ok) {
+            const meta = document.getElementById('p367Meta');
+            if (meta) meta.textContent = res && res.error ? res.error : 'โหลดข้อมูลแผน ๓๖๗ ไม่สำเร็จ';
+            return;
+          }
+          plan367Data = res;
+          renderPlan367();
+        })
+        .withFailureHandler(err => {
+          const meta = document.getElementById('p367Meta');
+          if (meta) meta.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+        })
+        .getPlan367Kpi(appState.token);
+    }
+
+    function p367KpiCard(title, sub, k, unit) {
+      const reached = k.pct >= k.target;
+      const barColor = reached ? 'bg-emerald-500' : (k.pct >= k.target * 0.6 ? 'bg-amber-400' : 'bg-rose-400');
+      return `
+        <div class="rounded-2xl border ${reached ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/60'} p-4">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-semibold text-slate-600 leading-snug">${title}</p>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${reached ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">${reached ? 'ผ่านเกณฑ์' : 'เป้าหมาย ' + k.target + unit}</span>
+          </div>
+          <p class="text-2xl font-extrabold mt-1.5 ${reached ? 'text-emerald-700' : 'text-slate-800'}">${k.pct}<span class="text-sm font-bold text-slate-400">%</span> <span class="text-xs font-semibold text-slate-500">(${k.passed}/${plan367Data.total} คน)</span></p>
+          <div class="mt-2 h-2 rounded-full bg-white shadow-inner overflow-hidden"><div class="h-full ${barColor} transition-all" style="width:${Math.min(k.pct, 100)}%"></div></div>
+          <p class="text-[11px] text-slate-500 mt-1.5">${sub}</p>
+        </div>`;
+    }
+
+    function renderPlan367() {
+      const d = plan367Data;
+      if (!d) return;
+      document.getElementById('p367Meta').innerHTML =
+        `สมาชิกเป้าหมายลงทะเบียนแล้ว <b>${d.total}</b> คน (เป้าหมายโครงการ ${d.targetMembers} คน) • จัดกิจกรรมออกกำลังกายแล้ว <b>${d.kpi.exercise.sessions}</b> ครั้ง (จ-พ-ศ)`;
+
+      document.getElementById('p367KpiGrid').innerHTML =
+        p367KpiCard('ผ่านประเมินความรอบรู้ฯ (Post-test ≥ ๘๐%)', 'กิจกรรมที่ ๒: อบรมโภชนาการ ๒:๑:๑ + นักสื่อสารสุขภาพ', d.kpi.hlo, '%') +
+        p367KpiCard('BMI/น้ำหนัก ลดลง ≥ ๓% จากค่าเริ่มต้น', 'ตัวชี้วัด KK101 • เปรียบเทียบค่าเริ่มต้นกับผลล่าสุด', d.kpi.weight, '%') +
+        p367KpiCard('เข้าร่วมออกกำลังกาย จ-พ-ศ ≥ ๘๐% ของครั้งที่จัด', 'กิจกรรมที่ ๔: ส่งเสริมออกกำลังกายสม่ำเสมอ', d.kpi.exercise, '%') +
+        p367KpiCard('บันทึกสุขภาพครบถ้วนต่อเนื่อง ≥ ๑๐/๑๒ สัปดาห์', 'กิจกรรมที่ ๕: กำกับติดตามรายสัปดาห์ผ่านเว็บแอป', d.kpi.logs, '%');
+
+      document.getElementById('p367StatRow').innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-center"><p class="text-lg font-extrabold text-slate-800">${d.total}/${d.targetMembers}</p><p class="text-[10px] font-semibold text-slate-500">สมาชิก/เป้าหมาย (คน)</p></div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-center"><p class="text-lg font-extrabold text-slate-800">${d.meetingCount}/${d.meetingTarget}</p><p class="text-[10px] font-semibold text-slate-500">ประชุมกรรมการ (ครั้ง)</p></div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-center"><p class="text-lg font-extrabold text-slate-800">${d.roleModels.length}/${d.roleModelTarget}</p><p class="text-[10px] font-semibold text-slate-500">บุคคลต้นแบบ (คน)</p></div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-center"><p class="text-lg font-extrabold text-slate-800">${d.kpi.exercise.totalCheckIns}</p><p class="text-[10px] font-semibold text-slate-500">ครั้งเช็กชื่อออกกำลังกาย</p></div>`;
+
+      document.getElementById('p367DeptBody').innerHTML = d.departments.map(t => `
+        <tr class="hover:bg-blue-50/40 transition">
+          <td class="py-2.5 px-3 font-medium text-slate-800">${t.department}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-blue-700">${t.count}</td>
+          <td class="py-2.5 px-3 text-center">${t.passPost}/${t.count}</td>
+          <td class="py-2.5 px-3 text-center font-semibold ${t.improved > 0 ? 'text-emerald-600' : 'text-slate-500'}">${t.improved}/${t.count}</td>
+          <td class="py-2.5 px-3 text-center">${t.avgWeeks} / ๑๒</td>
+          <td class="py-2.5 px-3 text-center">${t.avgCheckIns}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีสมาชิกที่อนุมัติ</td></tr>';
+
+      // บุคคลต้นแบบ (เฉพาะ Admin แสดงฟอร์ม)
+      const rmCard = document.getElementById('p367RmCard');
+      if (d.isAdmin) {
+        rmCard.classList.remove('hidden');
+        const sel = document.getElementById('p367RmSelect');
+        if (sel.options.length <= 1 || sel.dataset.count !== String(d.members.length)) {
+          sel.innerHTML = '<option value="">— เลือกบุคลากร —</option>' + d.members
+            .slice().sort((a, b) => a.fullName.localeCompare(b.fullName, 'th'))
+            .map(m => `<option value="${m.username}">${m.fullName} (${m.department})</option>`).join('');
+          sel.dataset.count = String(d.members.length);
+        }
+      }
+      document.getElementById('p367RmList').innerHTML = d.roleModels.length
+        ? d.roleModels.map(rm => `
+          <div class="flex items-center gap-2 rounded-xl bg-white border border-amber-100 px-3 py-2 text-sm">
+            <span class="text-base">🏆</span>
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold text-slate-800 truncate">${rm.fullName} <span class="text-[11px] font-normal text-slate-500">• ${rm.department} — ${rm.reason}</span></p>
+            </div>
+            ${d.isAdmin ? `<button onclick="handleP367RemoveRoleModel('${rm.username}')" class="shrink-0 text-[11px] font-semibold text-rose-500 hover:text-rose-700 px-2 py-1">ถอน</button>` : ''}
+          </div>`).join('')
+        : '<p class="text-xs text-slate-400">ยังไม่มีรายชื่อ บุคคลต้นแบบสุขภาพ</p>';
+
+      document.getElementById('p367ActList').innerHTML = d.activities.length
+        ? d.activities.map(a => `
+          <div class="rounded-xl bg-white border border-indigo-100 px-3 py-2">
+            <p class="text-sm font-semibold text-slate-800">${a.date} • <span class="text-indigo-600">[${a.type}]</span> ${a.title} ${a.participants ? `<span class="text-[11px] font-normal text-slate-500">ผู้เข้าร่วม ${a.participants} คน</span>` : ''}</p>
+            ${a.detail ? `<p class="text-[11px] text-slate-500 mt-0.5">${a.detail}</p>` : ''}
+          </div>`).join('')
+        : '<p class="text-xs text-slate-400">ยังไม่มีกิจกรรมถูกบันทึก</p>';
+    }
+
+    function handleP367SaveActivity() {
+      const payload = {
+        type: document.getElementById('p367ActType').value,
+        date: document.getElementById('p367ActDate').value,
+        title: document.getElementById('p367ActTitle').value.trim(),
+        detail: document.getElementById('p367ActDetail').value.trim(),
+        participants: document.getElementById('p367ActCount').value
+      };
+      if (!payload.date || !payload.title) return showToast('กรุณาระบุวันที่จัดและชื่อกิจกรรม', 'error');
+      showLoading('กำลังบันทึกกิจกรรม...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) return showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error');
+          document.getElementById('p367ActTitle').value = '';
+          document.getElementById('p367ActDetail').value = '';
+          document.getElementById('p367ActCount').value = '';
+          showToast(res.message);
+          loadPlan367();
+        })
+        .withFailureHandler(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); })
+        .adminSaveActivity(appState.token, payload);
+    }
+
+    function handleP367SaveRoleModel() {
+      const username = document.getElementById('p367RmSelect').value;
+      if (!username) return showToast('กรุณาเลือกบุคลากรก่อนบันทึก', 'error');
+      showLoading('กำลังบันทึกบุคคลต้นแบบ...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) return showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error');
+          document.getElementById('p367RmReason').value = '';
+          showToast(res.message);
+          loadPlan367();
+        })
+        .withFailureHandler(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); })
+        .adminSetRoleModel(appState.token, { username, reason: document.getElementById('p367RmReason').value.trim() });
+    }
+
+    function handleP367RemoveRoleModel(username) {
+      if (!confirm('ยืนยันถอนชื่อบุคคลต้นแบบรายชื่อนี้?')) return;
+      showLoading('กำลังถอนรายชื่อ...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.ok) return showToast(res ? res.error : 'ดำเนินการไม่สำเร็จ', 'error');
+          showToast(res.message);
+          loadPlan367();
+        })
+        .withFailureHandler(err => { hideLoading(); showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); })
+        .adminSetRoleModel(appState.token, { username, remove: true });
+    }
+
+    function exportPlan367Csv() {
+      const d = plan367Data;
+      if (!d) return showToast('ยังไม่มีข้อมูล ให้กดรีเฟรชก่อน', 'error');
+      const head = ['ชื่อ-สกุล', 'กลุ่มงาน', 'น้ำหนักเริ่มต้น (กก.)', 'น้ำหนักล่าสุด (กก.)', 'ลดลง (%)', 'รอบเอวเริ่มต้น', 'รอบเอวล่าสุด', 'สัปดาห์ที่ส่งผล', 'สัปดาห์ ๓อ.๒ส. สมบูรณ์', 'เช็กชื่อออกกำลังกาย (ครั้ง)', 'HLO Post-test', 'ลด ≥ ๓%', 'บุคคลต้นแบบ'];
+      const rows = d.members.map(m => [m.fullName, m.department, m.startWeight, m.latestWeight, m.weightDropPct, m.startWaist, m.latestWaist, m.weeksLogged, m.habitWeeks, m.checkIns, m.passPost, m.improved, m.roleModel]);
+      const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + [head].concat(rows).map(r => r.map(esc).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'plan367_kpi_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('ดาวน์โหลด CSV เรียบร้อย — ใช้แนบรายงานสรุปผลโครงการได้เลย');
     }
 
     // ==================== ADMIN CONTROL CENTER ====================
